@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: rosterly-api
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5434/rosterly}
+    username: ${DATABASE_USER:rosterly}
+    password: ${DATABASE_PASSWORD:rosterly}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+  threads:
+    virtual:
+      enabled: true
+
+rosterly:
+  auth:
+    # Microsoft Entra ID, e.g. https://login.microsoftonline.com/<tenant-id>/v2.0
+    issuer: ${ROSTERLY_AUTH_ISSUER:}
+    # The API's application ID URI or client ID
+    audience: ${ROSTERLY_AUTH_AUDIENCE:}
+  cors:
+    allowed-origins: ${ROSTERLY_CORS_ORIGINS:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+server:
+  shutdown: graceful
+  forward-headers-strategy: framework
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  flyway:
+    locations: classpath:db/migration,classpath:db/demo
+
+rosterly:
+  auth:
+    dev-secret: ${ROSTERLY_DEV_SECRET:local-dev-secret-change-me-0123456789}
+  cors:
+    allowed-origins: http://localhost:4200

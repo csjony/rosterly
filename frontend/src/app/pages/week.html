@@ -1,0 +1,90 @@
+<header class="toolbar">
+  <button (click)="move(-1)" aria-label="Previous week">&larr;</button>
+  <h1>Week of {{ monday() }}</h1>
+  <button (click)="move(1)" aria-label="Next week">&rarr;</button>
+  <span class="muted">Times in {{ zone() }}</span>
+</header>
+
+<table class="grid">
+  <thead>
+    <tr>
+      <th>Person</th>
+      @for (d of days(); track d) {
+        <th>{{ d.slice(5) }}</th>
+      }
+      <th>Hours</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of rows(); track row.employee?.id ?? 'open') {
+      <tr [class.open-row]="!row.employee">
+        <th>{{ row.employee?.name ?? 'Open shifts' }}</th>
+        @for (cell of row.cells; track cell.date) {
+          <td
+            [class.leave]="cell.onLeave"
+            (dblclick)="startNew(cell.date, row.employee?.id ?? null)"
+          >
+            @if (cell.onLeave) {
+              <span class="badge">{{ cell.onLeave.type === 'SICK' ? 'Sick' : 'Leave' }}</span>
+            }
+            @for (s of cell.shifts; track s.id) {
+              <button class="shift" (click)="edit(s)" [title]="s.note ?? ''">
+                {{ time(s.startsAt) }}–{{ time(s.endsAt) }} <small>{{ s.position }}</small>
+              </button>
+            }
+          </td>
+        }
+        <td class="num">{{ row.hours }}</td>
+      </tr>
+    }
+  </tbody>
+</table>
+@if (session.isManager()) {
+  <p class="muted">Double-click a day to add a shift. Click a shift to change it.</p>
+}
+
+@if (editor(); as e) {
+  <section class="card editor" aria-label="Shift editor">
+    <h2>{{ e.shift ? 'Change shift' : 'New shift' }}</h2>
+    <label>
+      Person
+      <select [ngModel]="e.employeeId" (ngModelChange)="update({ employeeId: $event })">
+        <option [ngValue]="null">Open (nobody yet)</option>
+        @for (p of employees(); track p.id) {
+          <option [ngValue]="p.id">{{ p.name }}</option>
+        }
+      </select>
+    </label>
+    <label
+      >Position <input [ngModel]="e.position" (ngModelChange)="update({ position: $event })"
+    /></label>
+    <label
+      >Date <input type="date" [ngModel]="e.date" (ngModelChange)="update({ date: $event })"
+    /></label>
+    <label
+      >Start <input type="time" [ngModel]="e.start" (ngModelChange)="update({ start: $event })"
+    /></label>
+    <label
+      >End <input type="time" [ngModel]="e.end" (ngModelChange)="update({ end: $event })"
+    /></label>
+    <label>Note <input [ngModel]="e.note" (ngModelChange)="update({ note: $event })" /></label>
+
+    @if (violations().length) {
+      <ul class="violations">
+        @for (v of violations(); track v.message) {
+          <li>{{ v.message }}</li>
+        }
+      </ul>
+    }
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+    <div class="actions">
+      <button class="primary" (click)="save()" [disabled]="violations().length > 0">Save</button>
+      @if (e.shift) {
+        <button class="danger" (click)="remove()">Delete</button>
+      }
+      <button (click)="editor.set(null)">Close</button>
+    </div>
+  </section>
+}

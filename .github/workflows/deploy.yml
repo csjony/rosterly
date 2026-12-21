@@ -1,0 +1,57 @@
+name: Deploy to Azure
+
+# Manual only. Needs an Azure federated credential for this repository (OIDC, no stored keys)
+# and these repository settings:
+#   secrets:   AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, DB_ADMIN_PASSWORD
+#   variables: AZURE_RESOURCE_GROUP
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v5
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Provision or update infrastructure
+        id: infra
+        run: |
+          out=$(az deployment group create -g "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --template-file infra/main.bicep --parameters infra/main.bicepparam \
+            --parameters dbAdminPassword='${{ secrets.DB_ADMIN_PASSWORD }}' \
+            --query properties.outputs -o json)
+          echo "registry=$(echo "$out" | jq -r .registryName.value)" >> "$GITHUB_OUTPUT"
+          echo "api=$(echo "$out" | jq -r .apiAppName.value)" >> "$GITHUB_OUTPUT"
+          echo "web=$(echo "$out" | jq -r .webAppName.value)" >> "$GITHUB_OUTPUT"
+
+      - name: Build the API image in the registry
+        run: az acr build -r "${{ steps.infra.outputs.registry }}" -t "rosterly-api:${{ github.sha }}" backend
+
+      - name: Roll out the new image
+        run: |
+          az containerapp update -g "${{ vars.AZURE_RESOURCE_GROUP }}" -n "${{ steps.infra.outputs.api }}" \
+            --image "${{ steps.infra.outputs.registry }}.azurecr.io/rosterly-api:${{ github.sha }}"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Build the web app
+        working-directory: frontend
+        run: npm ci && npx ng build
+
+      - name: Publish the web app
+        run: |
+          token=$(az staticwebapp secrets list -g "${{ vars.AZURE_RESOURCE_GROUP }}" -n "${{ steps.infra.outputs.web }}" \
+            --query properties.apiKey -o tsv)
+          npx --yes @azure/static-web-apps-cli deploy frontend/dist/rosterly-web/browser \
+            --deployment-token "$token" --env production

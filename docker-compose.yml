@@ -1,0 +1,22 @@
+# Local stack: PostgreSQL and the API with demo data. Run the web app with `npm start` in frontend/.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: rosterly
+      POSTGRES_PASSWORD: rosterly
+      POSTGRES_DB: rosterly
+    ports: ["5434:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "rosterly"]
+      interval: 2s
+      retries: 20
+  api:
+    build: backend
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DATABASE_URL: jdbc:postgresql://db:5432/rosterly
+    ports: ["8080:8080"]
+    depends_on:
+      db:
+        condition: service_healthy
