@@ -18,9 +18,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Local sign-in for the demo users. Exists only with the dev profile; never deployed. */
+/**
+ * Sign-in as one of the demo users. Exists only with the dev profile (local) and the demo
+ * profile (the public demo, which holds made-up data only); never in a real deployment.
+ */
 @RestController
-@Profile("dev")
+@Profile({"dev", "demo"})
 public class DevTokenController {
 
     public record TokenRequest(String email) {}

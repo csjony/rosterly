@@ -35,6 +35,7 @@ management:
         enabled: true
 
 server:
+  port: ${PORT:8080}
   shutdown: graceful
   forward-headers-strategy: framework
 
@@ -51,3 +52,17 @@ rosterly:
     dev-secret: ${ROSTERLY_DEV_SECRET:local-dev-secret-change-me-0123456789}
   cors:
     allowed-origins: http://localhost:4200
+
+---
+# The public demo: made-up data, reloaded at every start, one-click sign-in.
+spring:
+  config:
+    activate:
+      on-profile: demo
+  flyway:
+    locations: classpath:db/migration,classpath:db/demo
+
+rosterly:
+  auth:
+    # deploy/demo-start.sh makes a fresh key at every start; anyone may sign in as any demo user anyway.
+    dev-secret: ${ROSTERLY_DEV_SECRET:demo-profile-local-secret-0123456789abcdef}

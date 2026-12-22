@@ -8,6 +8,14 @@ Rosterly plans shifts and leave for small teams such as a clinic front desk or a
 
 > Portfolio project, built with AI-assisted engineering. The demo team and people are made up.
 
+## Demo
+
+**[See Rosterly in action](https://csjony.github.io/rosterly/)**: screenshots of the week board, shift editing, leave approvals and coverage, taken on every push, and a link to the live app once it is hosted.
+
+[![The week board](https://csjony.github.io/rosterly/shots/week.png)](https://csjony.github.io/rosterly/)
+
+The demo runs as one container (`demo.Dockerfile`): the Angular app built into the Spring Boot jar and the `demo` profile, which loads a made-up clinic, fills this week and next with shifts that pass every rule (two open shifts leave coverage gaps) and offers one-click sign-in as any demo person. It reloads that data at every start and fits a 512 MB free instance. With `NEON_URL` (a Neon connection string) and `DEMO_DB` it builds the JDBC settings itself.
+
 ## What it does
 
 | | Employees | Managers |
