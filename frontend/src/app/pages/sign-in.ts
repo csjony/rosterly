@@ -53,6 +53,8 @@ interface DemoUser {
       text-align: left;
       padding: 10px 12px;
       font-weight: 400;
+      white-space: normal;
+      min-width: 0;
     }
     .person:hover {
       border-color: var(--brand);

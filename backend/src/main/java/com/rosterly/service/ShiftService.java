@@ -205,6 +205,12 @@ public class ShiftService {
         return violations(team.policy(), employee, new Interval(startsAt, endsAt), ignoreShiftId);
     }
 
+    /** Whether this person could take this open shift without breaking a rule (used to list only shifts they can take). */
+    @Transactional(readOnly = true)
+    public boolean fits(Employee employee, Shift shift) {
+        return violations(employee.getTeam().policy(), employee, shift.interval(), shift.getId()).isEmpty();
+    }
+
     private Employee checkedEmployee(Team team, Long employeeId, Interval interval, Long ignoreShiftId) {
         Employee employee = employees.lockById(employeeId)
                 .filter(e -> e.getTeam().getId().equals(team.getId()) && e.isActive())

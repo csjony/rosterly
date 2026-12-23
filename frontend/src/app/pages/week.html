@@ -5,7 +5,7 @@
       <p>
         {{ weekLabel() }} · {{ totals().shifts }} shifts, {{ hours(totals().minutes) }}
         @if (totals().open) {
-          , <b style="color: var(--bad)">{{ totals().open }} open</b>
+          · <b style="color: var(--bad)">{{ totals().open }} open</b>
         }
         · times in {{ zone() }}
       </p>
@@ -216,7 +216,10 @@
           </select>
         </label>
       </div>
-      <div class="fields" style="grid-template-columns: 1.3fr 1fr 1fr">
+      <div
+        class="fields"
+        style="grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr)"
+      >
         <label class="f"
           >Day<input
             type="date"

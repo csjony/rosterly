@@ -113,6 +113,7 @@ public class PlanningController {
                 .stream().mapToLong(s -> Duration.between(s.getStartsAt(), s.getEndsAt()).toMinutes()).sum();
         var open = shiftRepo.findForTeam(me.getTeam().getId(), now, now.plus(AHEAD)).stream()
                 .filter(s -> s.getEmployee() == null && s.getPosition().equalsIgnoreCase(me.getPosition()))
+                .filter(s -> shifts.fits(me, s))
                 .map(ShiftView::of).toList();
         var upcoming = leaveRepo.findByEmployeeIdOrderByFirstDayDesc(me.getId()).stream()
                 .filter(l -> !l.getLastDay().isBefore(today) && (l.getStatus() == LeaveStatus.APPROVED || l.getStatus() == LeaveStatus.PENDING))

@@ -268,7 +268,7 @@ import { Toast } from '../core/toast';
                 </div>
                 <div>
                   <b>{{ t(s.startsAt) }}–{{ t(s.endsAt) }}</b>
-                  <span class="muted">· {{ len(s) }}</span>
+                  <span class="muted">&nbsp;· {{ len(s) }}</span>
                   <div class="muted small">
                     {{ positionLabel(s.position) }}{{ s.note ? ' · ' + s.note : '' }}
                   </div>
