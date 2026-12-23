@@ -121,7 +121,11 @@ interface DemoUser {
                 }
               </div>
             } @empty {
-              <p class="muted">Start the API with the dev profile to load demo users.</p>
+              @if (loaded()) {
+                <p class="muted">Start the API with the dev profile to load demo users.</p>
+              } @else {
+                <p class="muted">Loading the clinic's people…</p>
+              }
             }
           </div>
         }
@@ -138,6 +142,7 @@ export class SignInPage implements OnInit {
   private readonly session = inject(Session);
   private readonly router = inject(Router);
   protected readonly users = signal<DemoUser[]>([]);
+  protected readonly loaded = signal(false);
   protected readonly error = signal('');
   protected readonly busy = signal(false);
   protected readonly initials = initials;
@@ -161,7 +166,16 @@ export class SignInPage implements OnInit {
 
   async ngOnInit(): Promise<void> {
     if (this.auth.mode === 'dev') {
-      this.users.set(await firstValueFrom(this.http.get<DemoUser[]>('/dev/users')).catch(() => []));
+      // Right after the free server wakes up the list can come back empty for a moment, so try a few times.
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const list = await firstValueFrom(this.http.get<DemoUser[]>('/dev/users')).catch(() => []);
+        if (list.length) {
+          this.users.set(list);
+          break;
+        }
+        await new Promise((r) => setTimeout(r, 2000));
+      }
+      this.loaded.set(true);
     }
   }
 
