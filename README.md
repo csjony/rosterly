@@ -1,12 +1,48 @@
+<div align="center">
+
 # Rosterly
 
-Rosterly plans shifts and leave for small teams such as a clinic, a shop or a support desk. Managers build the week by role, see where each day is short, copy last week in one click and drag shifts between people; the API refuses schedules that break working-time rules and says why. Employees see their own week, take open shifts for their role and ask for leave; managers approve it knowing exactly which shifts it would leave empty, and see hours and pay against each contract.
+**Shift and leave planning for small teams: Spring Boot API with working-time rules, an Angular rota app, and Azure infrastructure as code.**
 
-- **API:** Java 21, Spring Boot 4, Spring Data JPA, Flyway, PostgreSQL, Spring Security as an OAuth2 resource server
-- **Web app:** Angular 22 (standalone components, signals), Vitest
-- **Azure:** Container Apps, Static Web Apps, PostgreSQL Flexible Server, Key Vault, Container Registry, Application Insights, Microsoft Entra ID sign-in, all in one Bicep template
+<p><a href="https://rosterly-demo.onrender.com/"><img alt="Live app" src="https://img.shields.io/badge/Live%20app-open-0f766e?style=for-the-badge"></a>
+<a href="https://csjony.github.io/rosterly/"><img alt="Demo site" src="https://img.shields.io/badge/Demo%20site-see%20it%20run-1e293b?style=for-the-badge"></a></p>
 
-> Portfolio project, built with AI-assisted engineering. The demo team and people are made up.
+<p><a href="https://github.com/csjony/rosterly/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/csjony/rosterly/actions/workflows/ci.yml/badge.svg"></a>
+<a href="https://github.com/csjony/rosterly/actions/workflows/pages.yml"><img alt="Demo site build" src="https://github.com/csjony/rosterly/actions/workflows/pages.yml/badge.svg"></a><br>
+<img alt="Java 21" src="https://img.shields.io/badge/Java%2021-ED8B00?style=flat-square&logo=openjdk&logoColor=white">
+<img alt="Spring Boot 4" src="https://img.shields.io/badge/Spring%20Boot%204-6DB33F?style=flat-square&logo=springboot&logoColor=white">
+<img alt="Angular" src="https://img.shields.io/badge/Angular-DD0031?style=flat-square&logo=angular&logoColor=white">
+<img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white">
+<img alt="Flyway" src="https://img.shields.io/badge/Flyway-CC0200?style=flat-square&logo=flyway&logoColor=white">
+<img alt="Azure Bicep" src="https://img.shields.io/badge/Azure%20Bicep-0078D4?style=flat-square">
+<img alt="license MIT" src="https://img.shields.io/badge/license%20MIT-64748b?style=flat-square"></p>
+
+</div>
+
+> Portfolio project, built with AI-assisted engineering. I designed it, reviewed every file and can walk through any part of it.
+
+![Rosterly walkthrough: the week, coverage, editing a shift, leave approvals, my week and hours](docs/walkthrough.gif)
+
+The live app runs on a free server that sleeps when idle, so the first visit can take about a minute; the data is made up and resets when it restarts. The demo site opens instantly: screenshots CI takes of the running app on every push.
+
+## For reviewers
+
+**What it shows, in 30 seconds**
+
+- Working-time rules as pure, tested Java (shift length, overlaps, rest between shifts), returning readable reasons.
+- A layered Spring Boot API: JPA entities, services, DTOs, Flyway migrations and Spring Security as an OAuth2 resource server.
+- A modern Angular front end with standalone components and signals, with Vitest specs.
+- Azure Container Apps, Static Web Apps, PostgreSQL, Key Vault and Entra ID sign-in in one Bicep template.
+
+**Code worth reading**
+
+| File | Why |
+| --- | --- |
+| [`backend/src/main/java/com/rosterly/rules/RosterRules.java`](backend/src/main/java/com/rosterly/rules/RosterRules.java) | Working-time rules as pure functions |
+| [`backend/src/test/java/com/rosterly/rules/RosterRulesTest.java`](backend/src/test/java/com/rosterly/rules/RosterRulesTest.java) | Unit tests for every rule |
+| [`backend/src/main/java/com/rosterly/service/PlanningService.java`](backend/src/main/java/com/rosterly/service/PlanningService.java) | Copying weeks and planning cover |
+| [`backend/src/main/java/com/rosterly/security/SecurityConfig.java`](backend/src/main/java/com/rosterly/security/SecurityConfig.java) | OAuth2 resource server setup |
+| [`frontend/src/app/core/grid.ts`](frontend/src/app/core/grid.ts) | The rota grid's logic, tested in grid.spec.ts |
 
 ## Demo
 
