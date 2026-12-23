@@ -31,7 +31,8 @@ class LeaveApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.remaining").value(20));
         mvc.perform(get("/api/teams/{t}/leave/pending", team).with(as(PRIYA))).andExpect(status().isForbidden());
         mvc.perform(get("/api/teams/{t}/leave/pending", team).with(as(MANAGER)))
-                .andExpect(jsonPath("$[0].employeeName").value("Priya Nair"));
+                .andExpect(jsonPath("$[0].leave.employeeName").value("Priya Nair"))
+                .andExpect(jsonPath("$[0].workingDays").value(5));
         mvc.perform(post("/api/leave/{id}/approve", id).with(as(MANAGER)).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"note\": \"enjoy\"}"))
                 .andExpect(status().isOk())
