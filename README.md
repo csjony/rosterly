@@ -10,6 +10,8 @@ Rosterly plans shifts and leave for small teams such as a clinic front desk or a
 
 ## Demo
 
+**[Open the live app](https://rosterly-demo.onrender.com/)**: runs on a free server that sleeps when idle, so the first visit can take about a minute. The data is made up and resets when it restarts.
+
 **[See Rosterly in action](https://csjony.github.io/rosterly/)**: screenshots of the week board, shift editing, leave approvals and coverage, taken on every push, and a link to the live app once it is hosted.
 
 [![The week board](https://csjony.github.io/rosterly/shots/week.png)](https://csjony.github.io/rosterly/)
