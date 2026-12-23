@@ -649,3 +649,12 @@ table.t {
   z-index: 60;
   max-width: 90vw;
 }
+body:has(.banner) .banner {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+body:has(.banner) .side {
+  top: 30px;
+  height: calc(100vh - 30px);
+}
