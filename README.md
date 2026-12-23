@@ -1,6 +1,6 @@
 # Rosterly
 
-Rosterly plans shifts and leave for small teams such as a clinic front desk or a support rota. Managers build the week, the API refuses schedules that break working-time rules and says why, employees ask for leave, and managers approve it knowing exactly which shifts it would leave empty.
+Rosterly plans shifts and leave for small teams such as a clinic, a shop or a support desk. Managers build the week by role, see where each day is short, copy last week in one click and drag shifts between people; the API refuses schedules that break working-time rules and says why. Employees see their own week, take open shifts for their role and ask for leave; managers approve it knowing exactly which shifts it would leave empty, and see hours and pay against each contract.
 
 - **API:** Java 21, Spring Boot 4, Spring Data JPA, Flyway, PostgreSQL, Spring Security as an OAuth2 resource server
 - **Web app:** Angular 22 (standalone components, signals), Vitest
@@ -12,19 +12,25 @@ Rosterly plans shifts and leave for small teams such as a clinic front desk or a
 
 **[Open the live app](https://rosterly-demo.onrender.com/)**: runs on a free server that sleeps when idle, so the first visit can take about a minute. The data is made up and resets when it restarts.
 
-**[See Rosterly in action](https://csjony.github.io/rosterly/)**: screenshots of the week board, shift editing, leave approvals and coverage, taken on every push, and a link to the live app once it is hosted.
+**[See Rosterly in action](https://csjony.github.io/rosterly/)**: screenshots of every screen, taken by CI from the running app on every push.
 
-[![The week board](https://csjony.github.io/rosterly/shots/week.png)](https://csjony.github.io/rosterly/)
+[![The rota](https://csjony.github.io/rosterly/shots/week.png)](https://csjony.github.io/rosterly/)
 
-The demo runs as one container (`demo.Dockerfile`): the Angular app built into the Spring Boot jar and the `demo` profile, which loads a made-up clinic, fills this week and next with shifts that pass every rule (two open shifts leave coverage gaps) and offers one-click sign-in as any demo person. It reloads that data at every start and fits a 512 MB free instance. With `NEON_URL` (a Neon connection string) and `DEMO_DB` it builds the JDBC settings itself.
+Things to try in the live app: sign in as Morgan (the manager) and drag a shift to someone else, open the week after next and copy last week into it, or approve a leave request and watch its shifts turn open. Then sign in as a receptionist and take an open shift.
+
+The demo runs as one container (`demo.Dockerfile`): the Angular app built into the Spring Boot jar and the `demo` profile, which loads Harbour Street Clinic (a manager and 13 people across reception, nurses, doctors and healthcare assistants, each with a contract and pay rate), builds last week, this week and next week shift by shift for the right role and fairly against contracts, with every shift passing the rules and any slot nobody can take left open. Someone is off sick today, leave is booked and waiting for approval, and the week after next is left empty to try "copy last week". It offers one-click sign-in as any demo person. It reloads that data at every start and fits a 512 MB free instance. With `NEON_URL` (a Neon connection string) and `DEMO_DB` it builds the JDBC settings itself.
 
 ## What it does
 
 | | Employees | Managers |
 |---|---|---|
-| Week view | See the team's shifts and who is on leave, in the team's time zone | Add, move and delete shifts; warnings show before saving |
+| Today | Their next shifts, hours against contract, open shifts they could take | Who's on now, open shifts and short days, leave to decide, hours and pay |
+| Rota | See the team's week by role and who is on leave, in the team's time zone | Add, edit, drag and delete shifts; rules checked as they type; copy last week |
+| Open shifts | Take one for their own role, if the rules allow | Leave a slot open; it shows to everyone in the role |
 | Leave | Ask for annual, sick or unpaid leave; see the balance left; cancel | Approve or reject with a note |
-| Coverage | See how many people each position has each day | Spot days that are short |
+| Coverage | See how many people each role has each day | A heatmap of days that are short |
+| Hours and cost | | Rostered hours against each contract, and the week's pay |
+| Activity | Every change to the rota and to leave | The same |
 
 ### Rules the API enforces
 
@@ -56,6 +62,9 @@ The rules are plain functions ([RosterRules.java](backend/src/main/java/com/rost
 - **No lost updates.** Changing a shift needs `If-Match` with the version the client saw; a stale version gets `409`, a missing one `428`. Responses carry the new `ETag`.
 - **Leave that would empty shifts.** Approving leave over booked shifts returns `409` listing them. The manager then approves with `unassignShifts: true`, and those shifts become open shifts instead of silently keeping someone who is away.
 - **Leave allowance.** Annual leave counts working days (Monday to Friday) against the yearly allowance, split correctly when a request crosses New Year; pending requests count too, so two requests can't overspend.
+- **Copying a week safely.** Copying last week re-checks every shift for its person in the new week (leave, rest, weekly hours) and puts any that no longer fit in as open shifts, with the reason, rather than failing or quietly breaking a rule.
+- **Open shifts go through the same rules.** Taking an open shift checks the role and every working-time rule, and the shift's version column stops two people taking it at once.
+- **An audit trail in plain words.** Every change to shifts and leave writes a line such as "Priya Nair took the open reception shift on Tue 5 Jan, 09:00–17:00", in the same transaction as the change.
 - **Errors as RFC 9457 problem details** everywhere, with field errors for invalid bodies.
 - **Access from the roster, not the token.** The token proves who you are (Microsoft Entra ID in Azure); whether you can approve leave comes from the employees table, so access follows the team without configuring app roles.
 
@@ -73,8 +82,8 @@ Sign in as any demo person (Morgan is the manager). Local sign-in uses `/dev/tok
 ## Tests
 
 ```bash
-cd backend && mvn verify                 # 23 tests: rules, and the API against real PostgreSQL (Testcontainers)
-cd frontend && npx ng test --watch=false # 7 tests: time zone helpers, week grid, approvals page
+cd backend && mvn verify                 # rules, and the API against real PostgreSQL (Testcontainers), including the demo data
+cd frontend && npx ng test --watch=false # time zone helpers, formatting, week grid, approvals page
 ```
 
 CI runs both, validates and lints the Bicep template, builds the API image and checks it starts against PostgreSQL and answers a signed-in request.
@@ -117,6 +126,12 @@ Employees sign in with their work account; their e-mail must match a row in `emp
 | GET | `/api/teams/{id}/leave/pending` | the team's manager |
 | POST | `/api/leave/{id}/approve`, `/reject` | the team's manager |
 | POST | `/api/leave/{id}/cancel` | the person who asked |
+| POST | `/api/shifts/{id}/claim` | anyone, for an open shift in their role |
+| POST | `/api/teams/{id}/roster/copy` (`from`, `to` Mondays) | the team's manager |
+| GET | `/api/teams/{id}/dashboard` | the team's manager |
+| GET | `/api/teams/{id}/hours?week=YYYY-MM-DD` | the team's manager |
+| GET | `/api/teams/{id}/activity` | team members |
+| GET | `/api/me/overview` | anyone, for themselves |
 
 ## Layout
 
