@@ -36,8 +36,8 @@ await shot('edit-shift');
 await page.getByRole('button', { name: 'Cancel' }).click();
 
 // The week after next is empty: copy last week into it.
-await page.getByRole('button', { name: 'Next week' }).click();
-await page.getByRole('button', { name: 'Next week' }).click();
+await page.locator('button[aria-label="Next week"]').click();
+await page.locator('button[aria-label="Next week"]').click();
 await page.getByRole('button', { name: 'Copy last week' }).click();
 await page.getByRole('heading', { name: /Copied \d+ shifts/ }).waitFor();
 await settle();
