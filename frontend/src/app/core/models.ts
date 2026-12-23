@@ -6,6 +6,7 @@ export interface Team {
   id: number;
   name: string;
   timeZone: string;
+  currency?: string;
 }
 
 export interface Me {
@@ -13,6 +14,8 @@ export interface Me {
   name: string;
   email: string;
   role: Role;
+  position?: string;
+  contractMinutes?: number;
   team: Team;
 }
 
@@ -20,6 +23,8 @@ export interface Employee {
   id: number;
   name: string;
   role: Role;
+  position?: string;
+  contractMinutes?: number;
 }
 
 export interface Shift {
@@ -86,4 +91,71 @@ export interface Problem {
   detail?: string;
   violations?: Violation[];
   fields?: Record<string, string>;
+}
+
+export interface PendingLeave {
+  leave: Leave;
+  workingDays: number;
+  remainingDays: number;
+  clashingShifts: Shift[];
+}
+
+export interface PersonHours {
+  id: number;
+  name: string;
+  position: string;
+  contractMinutes: number;
+  scheduledMinutes: number;
+  shifts: number;
+  costCents: number;
+}
+
+export interface WeekHours {
+  week: string;
+  people: PersonHours[];
+  scheduledMinutes: number;
+  contractMinutes: number;
+  openShifts: number;
+  openMinutes: number;
+  costCents: number;
+  currency: string;
+}
+
+export interface Activity {
+  id: number;
+  actorId: number | null;
+  actorName: string | null;
+  type: string;
+  summary: string;
+  occurredAt: string;
+}
+
+export interface Dashboard {
+  now: string;
+  date: string;
+  onNow: Shift[];
+  today: Shift[];
+  openShifts: Shift[];
+  shortDays: DayCoverage[];
+  pendingLeave: number;
+  onLeave: Leave[];
+  hours: WeekHours;
+  activity: Activity[];
+}
+
+export interface MyOverview {
+  now: string;
+  myShifts: Shift[];
+  openForMe: Shift[];
+  weekMinutes: number;
+  contractMinutes: number;
+  balance: Balance;
+  upcomingLeave: Leave[];
+  teamToday: Shift[];
+}
+
+export interface CopyResult {
+  created: number;
+  assigned: number;
+  leftOpen: { employeeName: string; shift: string; violations: Violation[] }[];
 }

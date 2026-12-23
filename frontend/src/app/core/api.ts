@@ -2,7 +2,13 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
+  Activity,
   Balance,
+  CopyResult,
+  Dashboard,
+  MyOverview,
+  PendingLeave,
+  WeekHours,
   DayCoverage,
   Employee,
   Leave,
@@ -92,8 +98,32 @@ export class RosterApi {
     return this.http.post<Leave>(`/api/leave/${id}/cancel`, {});
   }
 
-  pendingLeave(teamId: number): Observable<Leave[]> {
-    return this.http.get<Leave[]>(`/api/teams/${teamId}/leave/pending`);
+  pendingLeave(teamId: number): Observable<PendingLeave[]> {
+    return this.http.get<PendingLeave[]>(`/api/teams/${teamId}/leave/pending`);
+  }
+
+  dashboard(teamId: number): Observable<Dashboard> {
+    return this.http.get<Dashboard>(`/api/teams/${teamId}/dashboard`);
+  }
+
+  myOverview(): Observable<MyOverview> {
+    return this.http.get<MyOverview>('/api/me/overview');
+  }
+
+  hours(teamId: number, week: string): Observable<WeekHours> {
+    return this.http.get<WeekHours>(`/api/teams/${teamId}/hours`, { params: { week } });
+  }
+
+  activity(teamId: number, limit = 60): Observable<Activity[]> {
+    return this.http.get<Activity[]>(`/api/teams/${teamId}/activity`, { params: { limit } });
+  }
+
+  copyWeek(teamId: number, from: string, to: string): Observable<CopyResult> {
+    return this.http.post<CopyResult>(`/api/teams/${teamId}/roster/copy`, { from, to });
+  }
+
+  claim(shiftId: number): Observable<Shift> {
+    return this.http.post<Shift>(`/api/shifts/${shiftId}/claim`, {});
   }
 
   approveLeave(id: number, note: string, unassignShifts: boolean): Observable<Leave> {

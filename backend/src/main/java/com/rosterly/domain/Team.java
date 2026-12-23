@@ -31,6 +31,8 @@ public class Team {
     @Column(name = "max_shift_minutes")
     private int maxShiftMinutes = 720;
 
+    private String currency = "GBP";
+
     protected Team() {}
 
     public Team(String name, ZoneId zone) {
@@ -40,6 +42,7 @@ public class Team {
 
     public Long getId() { return id; }
     public String getName() { return name; }
+    public String getCurrency() { return currency; }
     public ZoneId zone() { return ZoneId.of(timeZone); }
 
     public RosterPolicy policy() {

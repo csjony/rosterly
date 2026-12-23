@@ -1,90 +1,317 @@
-<header class="toolbar">
-  <button (click)="move(-1)" aria-label="Previous week">&larr;</button>
-  <h1>Week of {{ monday() }}</h1>
-  <button (click)="move(1)" aria-label="Next week">&rarr;</button>
-  <span class="muted">Times in {{ zone() }}</span>
-</header>
-
-<table class="grid">
-  <thead>
-    <tr>
-      <th>Person</th>
-      @for (d of days(); track d) {
-        <th>{{ d.slice(5) }}</th>
-      }
-      <th>Hours</th>
-    </tr>
-  </thead>
-  <tbody>
-    @for (row of rows(); track row.employee?.id ?? 'open') {
-      <tr [class.open-row]="!row.employee">
-        <th>{{ row.employee?.name ?? 'Open shifts' }}</th>
-        @for (cell of row.cells; track cell.date) {
-          <td
-            [class.leave]="cell.onLeave"
-            (dblclick)="startNew(cell.date, row.employee?.id ?? null)"
-          >
-            @if (cell.onLeave) {
-              <span class="badge">{{ cell.onLeave.type === 'SICK' ? 'Sick' : 'Leave' }}</span>
-            }
-            @for (s of cell.shifts; track s.id) {
-              <button class="shift" (click)="edit(s)" [title]="s.note ?? ''">
-                {{ time(s.startsAt) }}–{{ time(s.endsAt) }} <small>{{ s.position }}</small>
-              </button>
-            }
-          </td>
+<div class="page">
+  <div class="head">
+    <div>
+      <h1>Rota</h1>
+      <p>
+        {{ weekLabel() }} · {{ totals().shifts }} shifts, {{ hours(totals().minutes) }}
+        @if (totals().open) {
+          , <b style="color: var(--bad)">{{ totals().open }} open</b>
         }
-        <td class="num">{{ row.hours }}</td>
-      </tr>
-    }
-  </tbody>
-</table>
-@if (session.isManager()) {
-  <p class="muted">Double-click a day to add a shift. Click a shift to change it.</p>
-}
+        · times in {{ zone() }}
+      </p>
+    </div>
+    <div class="actions">
+      <div class="seg">
+        <button (click)="move(-1)" aria-label="Previous week">‹</button>
+        <button (click)="move(0)">{{ relative() }}</button>
+        <button (click)="move(1)" aria-label="Next week">›</button>
+      </div>
+      @if (session.isManager()) {
+        <button (click)="startNew(days()[0], null)">Add shift</button>
+      }
+    </div>
+  </div>
+
+  @if (session.isManager() && empty()) {
+    <div class="panel copy">
+      <div>
+        <b>Nothing planned this week yet.</b>
+        <div class="muted">
+          Copy last week's shifts at the same times. Each person keeps their shift when the rules
+          still allow it; anything else goes in as an open shift.
+        </div>
+      </div>
+      <button class="primary" (click)="copyPrevious()" [disabled]="busy()">Copy last week</button>
+    </div>
+  }
+
+  <div class="board-wrap panel">
+    <table class="board">
+      <thead>
+        <tr>
+          <th class="person-col">Team</th>
+          @for (d of days(); track d) {
+            <th [class.today]="d === today()">
+              <span class="dname">{{ dayLabel(d, { weekday: 'short' }) }}</span>
+              <span class="dnum">{{ dayLabel(d, { day: 'numeric' }) }}</span>
+              @if (dayCoverage(d); as c) {
+                <div class="cov">
+                  @for (p of c.positions; track p.position) {
+                    @if (p.required > 0) {
+                      <span
+                        class="covchip {{ p.gap ? 'short' : 'ok' }}"
+                        [title]="
+                          positionLabel(p.position) +
+                          ': ' +
+                          p.assigned +
+                          ' of ' +
+                          p.required +
+                          ' booked'
+                        "
+                        >{{ positionLabel(p.position).charAt(0) }} {{ p.assigned }}/{{
+                          p.required
+                        }}</span
+                      >
+                    }
+                  }
+                </div>
+              }
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @if (openRow(); as row) {
+          <tr class="open-row">
+            <td class="person-col">
+              <div class="who">
+                <span class="avatar" style="background: var(--bad-soft); color: var(--bad)">!</span
+                ><span
+                  ><b>Open shifts</b><span>{{ totals().open }} need someone</span></span
+                >
+              </div>
+            </td>
+            @for (cell of row.cells; track cell.date) {
+              <td
+                [class.today]="cell.date === today()"
+                [class.drop]="dropTarget() === 'open' + cell.date"
+                (dragover)="dragOver('open' + cell.date, $event)"
+                (dragleave)="dropTarget.set('')"
+                (drop)="drop(null, cell.date, $event)"
+              >
+                @for (s of cell.shifts; track s.id) {
+                  <div
+                    class="shift open {{ tone(s.position) }}"
+                    [draggable]="session.isManager()"
+                    (dragstart)="dragStart(s, $event)"
+                    (dragend)="dragEnd()"
+                    (click)="edit(s, $event)"
+                  >
+                    <b>{{ time(s.startsAt) }}–{{ time(s.endsAt) }}</b
+                    ><span>{{ positionLabel(s.position) }}</span>
+                    @if (canClaim(s)) {
+                      <button class="primary sm take" (click)="claim(s, $event)">Take it</button>
+                    }
+                  </div>
+                }
+              </td>
+            }
+          </tr>
+        }
+        @for (g of groups(); track g.position) {
+          <tr class="group">
+            <td [attr.colspan]="8">
+              <span class="gdot {{ tone(g.position) }}"></span>{{ positionLabel(g.position) }}
+              <span class="muted">· {{ g.rows.length }}</span>
+            </td>
+          </tr>
+          @for (row of g.rows; track row.employee!.id) {
+            <tr [class.mine]="isMine(row)">
+              <td class="person-col">
+                <div class="who">
+                  <span class="avatar {{ tone(row.employee!.position) }}">{{
+                    initials(row.employee!.name)
+                  }}</span>
+                  <span style="min-width: 0; flex: 1"
+                    ><b>{{ row.employee!.name }}</b>
+                    <span class="hrs"
+                      ><span class="meter"
+                        ><i [class]="hoursClass(row)" [style.width.%]="hoursPct(row)"></i></span
+                      >{{ hours(row.hours * 60) }} /
+                      {{ hours(row.employee!.contractMinutes ?? 0) }}</span
+                    ></span
+                  >
+                </div>
+              </td>
+              @for (cell of row.cells; track cell.date) {
+                <td
+                  [class.today]="cell.date === today()"
+                  [class.leave]="cell.onLeave"
+                  [class.drop]="dropTarget() === row.employee!.id + cell.date"
+                  [class.addable]="session.isManager() && !cell.onLeave"
+                  (dragover)="dragOver(row.employee!.id + cell.date, $event)"
+                  (dragleave)="dropTarget.set('')"
+                  (drop)="drop(row.employee, cell.date, $event)"
+                  (click)="cell.onLeave ? null : startNew(cell.date, row.employee)"
+                >
+                  @if (cell.onLeave; as l) {
+                    <div class="leave-tag">{{ LEAVE_TYPE[l.type] }}</div>
+                  }
+                  @for (s of cell.shifts; track s.id) {
+                    <div
+                      class="shift {{ tone(s.position) }}"
+                      [draggable]="session.isManager()"
+                      (dragstart)="dragStart(s, $event)"
+                      (dragend)="dragEnd()"
+                      (click)="edit(s, $event)"
+                      [title]="s.note ?? ''"
+                    >
+                      <b>{{ time(s.startsAt) }}–{{ time(s.endsAt) }}</b>
+                      @if (s.note) {
+                        <span>{{ s.note }}</span>
+                      }
+                    </div>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (session.isManager()) {
+    <p class="muted small">
+      Click an empty day to add a shift, click a shift to change it, or drag it to another person or
+      day. The coverage chips under each day show booked against needed for each role.
+    </p>
+  } @else {
+    <p class="muted small">
+      Your row is highlighted. Open shifts for your role have a "Take it" button.
+    </p>
+  }
+</div>
 
 @if (editor(); as e) {
-  <section class="card editor" aria-label="Shift editor">
-    <h2>{{ e.shift ? 'Change shift' : 'New shift' }}</h2>
-    <label>
-      Person
-      <select [ngModel]="e.employeeId" (ngModelChange)="update({ employeeId: $event })">
-        <option [ngValue]="null">Open (nobody yet)</option>
-        @for (p of employees(); track p.id) {
-          <option [ngValue]="p.id">{{ p.name }}</option>
-        }
-      </select>
-    </label>
-    <label
-      >Position <input [ngModel]="e.position" (ngModelChange)="update({ position: $event })"
-    /></label>
-    <label
-      >Date <input type="date" [ngModel]="e.date" (ngModelChange)="update({ date: $event })"
-    /></label>
-    <label
-      >Start <input type="time" [ngModel]="e.start" (ngModelChange)="update({ start: $event })"
-    /></label>
-    <label
-      >End <input type="time" [ngModel]="e.end" (ngModelChange)="update({ end: $event })"
-    /></label>
-    <label>Note <input [ngModel]="e.note" (ngModelChange)="update({ note: $event })" /></label>
-
-    @if (violations().length) {
-      <ul class="violations">
-        @for (v of violations(); track v.message) {
-          <li>{{ v.message }}</li>
-        }
-      </ul>
-    }
-    @if (error()) {
-      <p class="error">{{ error() }}</p>
-    }
-    <div class="actions">
-      <button class="primary" (click)="save()" [disabled]="violations().length > 0">Save</button>
-      @if (e.shift) {
-        <button class="danger" (click)="remove()">Delete</button>
+  <div class="modal" (click)="editor.set(null)">
+    <div class="modal-card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <h3>{{ e.shift ? 'Change shift' : 'New shift' }}</h3>
+      <div class="fields">
+        <label class="f"
+          >Role
+          <select
+            [ngModel]="e.position"
+            (ngModelChange)="update({ position: $event })"
+            name="position"
+          >
+            @for (p of positions; track p) {
+              <option [value]="p">{{ positionLabel(p) }}</option>
+            }
+          </select>
+        </label>
+        <label class="f"
+          >Person
+          <select
+            [ngModel]="e.employeeId"
+            (ngModelChange)="update({ employeeId: $event })"
+            name="employee"
+          >
+            <option [ngValue]="null">Nobody yet (open shift)</option>
+            @for (p of peopleFor(e.position); track p.id) {
+              <option [ngValue]="p.id">
+                {{ p.name
+                }}{{ p.position !== e.position ? ' (' + positionLabel(p.position) + ')' : '' }}
+              </option>
+            }
+          </select>
+        </label>
+      </div>
+      <div class="fields" style="grid-template-columns: 1.3fr 1fr 1fr">
+        <label class="f"
+          >Day<input
+            type="date"
+            [ngModel]="e.date"
+            (ngModelChange)="update({ date: $event })"
+            name="date"
+        /></label>
+        <label class="f"
+          >Starts<input
+            type="time"
+            [ngModel]="e.start"
+            (ngModelChange)="update({ start: $event })"
+            name="start"
+        /></label>
+        <label class="f"
+          >Ends<input
+            type="time"
+            [ngModel]="e.end"
+            (ngModelChange)="update({ end: $event })"
+            name="end"
+        /></label>
+      </div>
+      @if (PRESETS[e.position]; as presets) {
+        <div class="presets">
+          @for (p of presets; track p[0]) {
+            <button
+              class="sm"
+              [class.on]="e.start === p[1] && e.end === p[2]"
+              (click)="update({ start: p[1], end: p[2] })"
+            >
+              {{ p[0] }} {{ p[1] }}–{{ p[2] }}
+            </button>
+          }
+        </div>
       }
-      <button (click)="editor.set(null)">Close</button>
+      <label class="f"
+        >Note<input
+          [ngModel]="e.note"
+          (ngModelChange)="update({ note: $event })"
+          name="note"
+          maxlength="500"
+          placeholder="Optional, e.g. covering for Hannah"
+      /></label>
+      @if (violations().length) {
+        <div class="note bad">
+          <b>{{ error() || 'This breaks the working-time rules:' }}</b>
+          <ul>
+            @for (v of violations(); track v.message) {
+              <li>{{ v.message }}</li>
+            }
+          </ul>
+        </div>
+      } @else if (error()) {
+        <div class="note bad">{{ error() }}</div>
+      } @else if (e.employeeId !== null && checked()) {
+        <div class="note ok">
+          Fits every rule: rest between shifts, weekly hours, shift length and leave.
+        </div>
+      } @else if (e.employeeId === null) {
+        <div class="note info">
+          An open shift shows on everyone's rota, and anyone in the role can take it.
+        </div>
+      }
+      <div class="row">
+        @if (e.shift) {
+          <button class="danger" (click)="remove()">Delete</button>
+        }
+        <span class="spacer"></span>
+        <button (click)="editor.set(null)">Cancel</button>
+        <button class="primary" (click)="save()" [disabled]="busy() || violations().length > 0">
+          {{ e.shift ? 'Save' : 'Add shift' }}
+        </button>
+      </div>
     </div>
-  </section>
+  </div>
+}
+
+@if (copyResult(); as r) {
+  <div class="modal" (click)="copyResult.set(null)">
+    <div class="modal-card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <h3>Copied {{ r.created }} shifts from last week</h3>
+      <p class="muted" style="margin: 0">
+        {{ r.assigned }} kept their person. {{ r.created - r.assigned }} went in as open shifts.
+      </p>
+      @if (r.leftOpen.length) {
+        <div class="note">
+          <b>Opened because the rules no longer allow them:</b>
+          <ul>
+            @for (x of r.leftOpen; track x.shift) {
+              <li>{{ x.employeeName }}: {{ x.shift }}. {{ x.violations[0]?.message }}</li>
+            }
+          </ul>
+        </div>
+      }
+      <div class="row"><button class="primary" (click)="copyResult.set(null)">Done</button></div>
+    </div>
+  </div>
 }

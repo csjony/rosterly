@@ -5,6 +5,8 @@ import com.rosterly.service.LeaveService.Balance;
 import com.rosterly.web.Dtos.DecisionBody;
 import com.rosterly.web.Dtos.LeaveBody;
 import com.rosterly.web.Dtos.LeaveView;
+import com.rosterly.web.Dtos.PendingLeaveView;
+import com.rosterly.web.Dtos.ShiftView;
 import jakarta.validation.Valid;
 import java.time.Year;
 import java.util.List;
@@ -44,9 +46,14 @@ public class LeaveController {
         return leave.myBalance(year == null ? Year.now().getValue() : year);
     }
 
+    /** Requests waiting for a decision, each with the shifts that approving it would leave empty. */
     @GetMapping("/teams/{teamId}/leave/pending")
-    public List<LeaveView> pending(@PathVariable Long teamId) {
-        return leave.pending(teamId).stream().map(LeaveView::of).toList();
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public List<PendingLeaveView> pending(@PathVariable Long teamId) {
+        return leave.pending(teamId).stream().map(l -> new PendingLeaveView(LeaveView.of(l),
+                com.rosterly.rules.RosterRules.workingDays(l.getFirstDay(), l.getLastDay()),
+                leave.balanceOf(l).remaining(),
+                leave.clashingShifts(l).stream().map(ShiftView::of).toList())).toList();
     }
 
     @PostMapping("/leave/{id}/approve")

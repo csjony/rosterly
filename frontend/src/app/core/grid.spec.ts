@@ -2,8 +2,8 @@ import { buildGrid } from './grid';
 import { Employee, Leave, Shift } from './models';
 
 const people: Employee[] = [
-  { id: 1, name: 'Priya Nair', role: 'EMPLOYEE' },
-  { id: 2, name: 'Tom Becker', role: 'EMPLOYEE' },
+  { id: 1, name: 'Priya Nair', role: 'EMPLOYEE', position: 'reception', contractMinutes: 2250 },
+  { id: 2, name: 'Tom Becker', role: 'EMPLOYEE', position: 'reception', contractMinutes: 2250 },
 ];
 
 function shift(id: number, employeeId: number | null, startsAt: string, endsAt: string): Shift {

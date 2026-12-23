@@ -17,25 +17,30 @@ import java.util.List;
 public final class Dtos {
     private Dtos() {}
 
-    public record TeamView(Long id, String name, String timeZone) {}
+    public record TeamView(Long id, String name, String timeZone, String currency) {}
 
-    public record MeView(Long id, String name, String email, Role role, TeamView team) {
+    public record MeView(Long id, String name, String email, Role role, String position, int contractMinutes, TeamView team) {
         static MeView of(Employee e) {
             var t = e.getTeam();
-            return new MeView(e.getId(), e.getName(), e.getEmail(), e.getRole(),
-                    new TeamView(t.getId(), t.getName(), t.zone().getId()));
+            return new MeView(e.getId(), e.getName(), e.getEmail(), e.getRole(), e.getPosition(), e.getContractMinutes(),
+                    new TeamView(t.getId(), t.getName(), t.zone().getId(), t.getCurrency()));
         }
     }
 
-    public record EmployeeView(Long id, String name, Role role) {
+    public record EmployeeView(Long id, String name, Role role, String position, int contractMinutes) {
         static EmployeeView of(Employee e) {
-            return new EmployeeView(e.getId(), e.getName(), e.getRole());
+            return new EmployeeView(e.getId(), e.getName(), e.getRole(), e.getPosition(), e.getContractMinutes());
         }
     }
+
+    /** A leave request waiting for a decision, with what approving it would mean. */
+    public record PendingLeaveView(LeaveView leave, int workingDays, int remainingDays, List<ShiftView> clashingShifts) {}
+
+    public record CopyBody(@NotNull LocalDate from, @NotNull LocalDate to) {}
 
     public record ShiftView(Long id, Long employeeId, String employeeName, String position, Instant startsAt,
             Instant endsAt, String note, int version) {
-        static ShiftView of(Shift s) {
+        public static ShiftView of(Shift s) {
             var e = s.getEmployee();
             return new ShiftView(s.getId(), e == null ? null : e.getId(), e == null ? null : e.getName(),
                     s.getPosition(), s.getStartsAt(), s.getEndsAt(), s.getNote(), s.getVersion());
@@ -54,7 +59,7 @@ public final class Dtos {
 
     public record LeaveView(Long id, Long employeeId, String employeeName, LocalDate firstDay, LocalDate lastDay,
             LeaveType type, LeaveStatus status, String reason, String decisionNote, int version) {
-        static LeaveView of(LeaveRequest l) {
+        public static LeaveView of(LeaveRequest l) {
             return new LeaveView(l.getId(), l.getEmployee().getId(), l.getEmployee().getName(), l.getFirstDay(),
                     l.getLastDay(), l.getType(), l.getStatus(), l.getReason(), l.getDecisionNote(), l.getVersion());
         }

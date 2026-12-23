@@ -34,6 +34,16 @@ public class Employee {
 
     private boolean active = true;
 
+    /** The job this person usually does: reception, nurse and so on. */
+    private String position = "reception";
+
+    /** Contracted minutes a week, to compare with what's rostered. */
+    @Column(name = "contract_minutes")
+    private int contractMinutes = 2250;
+
+    @Column(name = "hourly_rate_cents")
+    private int hourlyRateCents = 1400;
+
     protected Employee() {}
 
     public Employee(Team team, String name, String email, Role role) {
@@ -51,4 +61,7 @@ public class Employee {
     public int getAnnualLeaveDays() { return annualLeaveDays; }
     public boolean isActive() { return active; }
     public boolean isManager() { return role == Role.MANAGER; }
+    public String getPosition() { return position; }
+    public int getContractMinutes() { return contractMinutes; }
+    public int getHourlyRateCents() { return hourlyRateCents; }
 }

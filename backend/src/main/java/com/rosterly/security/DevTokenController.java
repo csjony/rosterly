@@ -39,7 +39,10 @@ public class DevTokenController {
     @GetMapping("/dev/users")
     public List<Map<String, Object>> users() {
         return employees.findAll().stream()
-                .map(e -> Map.<String, Object>of("email", e.getEmail(), "name", e.getName(), "role", e.getRole()))
+                .filter(e -> e.isActive())
+                .sorted(java.util.Comparator.comparing((com.rosterly.domain.Employee e) -> e.getRole()).reversed()
+                        .thenComparing(com.rosterly.domain.Employee::getPosition).thenComparing(com.rosterly.domain.Employee::getName))
+                .map(e -> Map.<String, Object>of("email", e.getEmail(), "name", e.getName(), "role", e.getRole(), "position", e.getPosition()))
                 .toList();
     }
 

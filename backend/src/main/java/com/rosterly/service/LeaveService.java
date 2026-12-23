@@ -30,12 +30,39 @@ public class LeaveService {
     private final ShiftRepository shifts;
     private final CurrentUser currentUser;
     private final Clock clock;
+    private final ActivityLog log;
 
-    public LeaveService(LeaveRequestRepository requests, ShiftRepository shifts, CurrentUser currentUser, Clock clock) {
+    public LeaveService(LeaveRequestRepository requests, ShiftRepository shifts, CurrentUser currentUser, Clock clock,
+            ActivityLog log) {
         this.requests = requests;
         this.shifts = shifts;
         this.currentUser = currentUser;
         this.clock = clock;
+        this.log = log;
+    }
+
+    /** The shifts a person has on the days of a leave request: what approving it would leave empty. */
+    @Transactional(readOnly = true)
+    public List<Shift> clashingShifts(LeaveRequest req) {
+        ZoneId zone = req.getEmployee().getTeam().zone();
+        return shifts.findForEmployee(req.getEmployee().getId(),
+                req.getFirstDay().atStartOfDay(zone).toInstant(),
+                req.getLastDay().plusDays(1).atStartOfDay(zone).toInstant());
+    }
+
+    @Transactional(readOnly = true)
+    public Balance balanceOf(LeaveRequest req) {
+        return balance(req.getEmployee(), req.getFirstDay().getYear());
+    }
+
+    private static String span(LeaveRequest r) {
+        var f = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM");
+        return r.getFirstDay().equals(r.getLastDay()) ? "on " + f.format(r.getFirstDay())
+                : "from %s to %s".formatted(f.format(r.getFirstDay()), f.format(r.getLastDay()));
+    }
+
+    private static String kind(LeaveRequest r) {
+        return r.getType().name().toLowerCase() + " leave";
     }
 
     @Transactional
@@ -65,7 +92,9 @@ public class LeaveService {
                 }
             }
         }
-        return requests.save(new LeaveRequest(me, first, last, type, reason));
+        LeaveRequest saved = requests.save(new LeaveRequest(me, first, last, type, reason));
+        log.record(me.getTeam().getId(), me, "leave_requested", "%s asked for %s %s".formatted(me.getName(), kind(saved), span(saved)));
+        return saved;
     }
 
     @Transactional
@@ -89,6 +118,9 @@ public class LeaveService {
         }
         clashing.forEach(s -> s.assign(null));
         req.decide(LeaveStatus.APPROVED, manager, note, clock.instant());
+        log.record(manager.getTeam().getId(), manager, "leave_approved", "%s approved %s's %s %s%s".formatted(manager.getName(),
+                req.getEmployee().getName(), kind(req), span(req),
+                clashing.isEmpty() ? "" : "; %d shift%s became open".formatted(clashing.size(), clashing.size() == 1 ? "" : "s")));
         return req;
     }
 
@@ -101,6 +133,8 @@ public class LeaveService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "say why the request is rejected");
         }
         req.decide(LeaveStatus.REJECTED, manager, note, clock.instant());
+        log.record(manager.getTeam().getId(), manager, "leave_rejected", "%s turned down %s's %s %s".formatted(manager.getName(),
+                req.getEmployee().getName(), kind(req), span(req)));
         return req;
     }
 
@@ -118,6 +152,7 @@ public class LeaveService {
             throw new ApiException(HttpStatus.CONFLICT, "this leave can no longer be cancelled");
         }
         req.cancel();
+        log.record(me.getTeam().getId(), me, "leave_cancelled", "%s cancelled their %s %s".formatted(me.getName(), kind(req), span(req)));
         return req;
     }
 
