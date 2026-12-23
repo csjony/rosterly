@@ -18,7 +18,7 @@ await shot('sign-in');
 
 // The manager's day.
 await page.getByRole('button', { name: /Morgan Reyes/ }).click();
-await page.getByRole('heading', { name: 'Today' }).waitFor();
+await page.getByRole('heading', { name: 'Today', exact: true }).waitFor();
 await page.locator('.kpi').first().waitFor();
 await settle();
 await shot('today');
