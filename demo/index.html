@@ -6,6 +6,19 @@
 <title>Rosterly: staff rostering with Spring Boot and Angular</title>
 <meta name="description" content="Rosterly plans shifts and leave for small teams: rest and weekly-hours rules checked as you plan, leave approvals and coverage gaps. Java, Spring Boot, Angular, PostgreSQL, Azure.">
 <link rel="stylesheet" href="demo.css">
+<style>
+  /* gallery */
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .shots figure { margin: 0; }
+  .shots img { width: 100%; display: block; border-radius: 10px; border: 1px solid #e5e7eb; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
+  .shots figure.wide { grid-column: 1 / -1; }
+  .shots figure.wide img { aspect-ratio: auto; }
+  .shots a { display: block; }
+  .shots a:hover img { border-color: #2563eb; }
+  .shots .phones-head { grid-column: 1 / -1; margin: 10px 0 0; font-size: 15px; }
+  .shots .phones { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 240px)); gap: 16px; }
+  .shots .phones img { aspect-ratio: auto; }
+</style>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -21,17 +34,18 @@
     <div class="chips"><span class="chip">Java 21</span><span class="chip">Spring Boot 4</span><span class="chip">Angular 22</span><span class="chip">PostgreSQL + Flyway</span><span class="chip">Microsoft Entra ID</span><span class="chip">Azure (Bicep)</span><span class="chip">Testcontainers</span><span class="chip">Playwright</span></div>
   </section>
   <section>
+    <p class="muted" style="margin:0 0 12px">Captured by CI on every push. Click any picture for full size.</p>
     <div class="shots">
-      <figure><img src="shots/today.png" alt="The manager's day"><figcaption>The manager's day: who's on now, open shifts and short days, leave to decide, and hours against contracts</figcaption></figure>
-      <figure><img src="shots/week.png" alt="The rota"><figcaption>The rota by role, with booked-against-needed for each day; shifts drag to another person or day</figcaption></figure>
-      <figure><img src="shots/edit-shift.png" alt="Editing a shift"><figcaption>Editing a shift checks rest, weekly hours, shift length and leave as you type</figcaption></figure>
-      <figure><img src="shots/copy-week.png" alt="Copying a week"><figcaption>Copy last week: people keep their shifts where the rules allow, the rest go in as open shifts</figcaption></figure>
-      <figure><img src="shots/approvals.png" alt="Leave to approve"><figcaption>Leave requests with the shifts each one would leave empty</figcaption></figure>
-      <figure><img src="shots/coverage.png" alt="Coverage"><figcaption>Coverage by role and day: where the week is short</figcaption></figure>
-      <figure><img src="shots/hours.png" alt="Hours and cost"><figcaption>Rostered hours against contracts, and the week's pay</figcaption></figure>
-      <figure><img src="shots/my-week.png" alt="An employee's week"><figcaption>A receptionist's own week, with open shifts they can take in one click</figcaption></figure>
-      <figure><img src="shots/activity.png" alt="Activity"><figcaption>Every change to the rota and to leave</figcaption></figure>
-      <figure><img src="shots/sign-in.png" alt="Sign in"><figcaption>The demo's sign-in: try it as the manager or as anyone on the team</figcaption></figure>
+      <figure class="wide"><a href="shots/today.png" title="Open full size"><img src="shots/today.png" alt="The manager's day" loading="lazy"></a><figcaption>The manager's day: who's on now, open shifts and short days, leave to decide, and hours against contracts</figcaption></figure>
+      <figure><a href="shots/week.png" title="Open full size"><img src="shots/week.png" alt="The rota" loading="lazy"></a><figcaption>The rota by role, with booked-against-needed for each day; shifts drag to another person or day</figcaption></figure>
+      <figure><a href="shots/edit-shift.png" title="Open full size"><img src="shots/edit-shift.png" alt="Editing a shift" loading="lazy"></a><figcaption>Editing a shift checks rest, weekly hours, shift length and leave as you type</figcaption></figure>
+      <figure><a href="shots/copy-week.png" title="Open full size"><img src="shots/copy-week.png" alt="Copying a week" loading="lazy"></a><figcaption>Copy last week: people keep their shifts where the rules allow, the rest go in as open shifts</figcaption></figure>
+      <figure><a href="shots/approvals.png" title="Open full size"><img src="shots/approvals.png" alt="Leave to approve" loading="lazy"></a><figcaption>Leave requests with the shifts each one would leave empty</figcaption></figure>
+      <figure><a href="shots/coverage.png" title="Open full size"><img src="shots/coverage.png" alt="Coverage" loading="lazy"></a><figcaption>Coverage by role and day: where the week is short</figcaption></figure>
+      <figure><a href="shots/hours.png" title="Open full size"><img src="shots/hours.png" alt="Hours and cost" loading="lazy"></a><figcaption>Rostered hours against contracts, and the week's pay</figcaption></figure>
+      <figure><a href="shots/my-week.png" title="Open full size"><img src="shots/my-week.png" alt="An employee's week" loading="lazy"></a><figcaption>A receptionist's own week, with open shifts they can take in one click</figcaption></figure>
+      <figure><a href="shots/activity.png" title="Open full size"><img src="shots/activity.png" alt="Activity" loading="lazy"></a><figcaption>Every change to the rota and to leave</figcaption></figure>
+      <figure><a href="shots/sign-in.png" title="Open full size"><img src="shots/sign-in.png" alt="Sign in" loading="lazy"></a><figcaption>The demo's sign-in: try it as the manager or as anyone on the team</figcaption></figure>
     </div>
   </section>
 </main>
