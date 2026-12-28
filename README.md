@@ -19,7 +19,7 @@
 
 </div>
 
-> Portfolio project, built with AI-assisted engineering. I designed it, reviewed every file and can walk through any part of it.
+> Portfolio project, built with AI-assisted engineering..
 
 ![Rosterly walkthrough: the week, coverage, editing a shift, leave approvals, my week and hours](docs/walkthrough.gif)
 
