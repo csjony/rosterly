@@ -1,0 +1,86 @@
+{
+ "posts": [
+  "/dev/token"
+ ],
+ "sessions": [
+  {
+   "start": [
+    {
+     "click": "button.person.manager"
+    }
+   ],
+   "pages": [
+    {
+     "url": "/today"
+    },
+    {
+     "url": "/week"
+    },
+    {
+     "url": "/week",
+     "click": "[aria-label=\"Next week\"]",
+     "max": 3,
+     "repeat": true,
+     "after": "[aria-label=\"Previous week\"]"
+    },
+    {
+     "url": "/coverage"
+    },
+    {
+     "url": "/coverage",
+     "click": "[aria-label=\"Next week\"]",
+     "max": 3,
+     "repeat": true,
+     "after": "[aria-label=\"Previous week\"]"
+    },
+    {
+     "url": "/leave"
+    },
+    {
+     "url": "/approvals"
+    },
+    {
+     "url": "/hours"
+    },
+    {
+     "url": "/hours",
+     "click": "[aria-label=\"Next week\"]",
+     "max": 3,
+     "repeat": true,
+     "after": "[aria-label=\"Previous week\"]"
+    },
+    {
+     "url": "/activity"
+    }
+   ]
+  },
+  {
+   "start": [
+    {
+     "click": "button.person:not(.manager)"
+    }
+   ],
+   "pages": [
+    {
+     "url": "/today"
+    },
+    {
+     "url": "/week"
+    },
+    {
+     "url": "/week",
+     "click": "[aria-label=\"Next week\"]",
+     "max": 3,
+     "repeat": true,
+     "after": "[aria-label=\"Previous week\"]"
+    },
+    {
+     "url": "/leave"
+    },
+    {
+     "url": "/activity"
+    }
+   ]
+  }
+ ]
+}

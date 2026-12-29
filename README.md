@@ -4,8 +4,11 @@
 
 **Shift and leave planning for small teams: Spring Boot API with working-time rules, an Angular rota app, and Azure infrastructure as code.**
 
-<p><a href="https://rosterly-demo.onrender.com/"><img alt="Live app" src="https://img.shields.io/badge/Live%20app-open-0f766e?style=for-the-badge"></a>
-<a href="https://csjony.github.io/rosterly/"><img alt="Demo site" src="https://img.shields.io/badge/Demo%20site-see%20it%20run-1e293b?style=for-the-badge"></a></p>
+<p><a href="https://csjony.github.io/rosterly/app/"><img alt="Open the app" src="https://img.shields.io/badge/App-open%20now-0f766e?style=for-the-badge"></a>
+<a href="https://rosterly-demo.onrender.com/"><img alt="Live server" src="https://img.shields.io/badge/Live%20server-may%20take%20a%20minute%20to%20wake-1e293b?style=for-the-badge"></a>
+<a href="https://csjony.github.io/rosterly/"><img alt="Tour" src="https://img.shields.io/badge/Tour-screenshots-475569?style=for-the-badge"></a></p>
+
+<sub>The app link opens at once with data recorded from the real server in CI. The live server saves changes too; it sleeps when idle, so its first visit can take up to a minute.</sub>
 
 <p><a href="https://github.com/csjony/rosterly/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/csjony/rosterly/actions/workflows/ci.yml/badge.svg"></a>
 <a href="https://github.com/csjony/rosterly/actions/workflows/pages.yml"><img alt="Demo site build" src="https://github.com/csjony/rosterly/actions/workflows/pages.yml/badge.svg"></a><br>

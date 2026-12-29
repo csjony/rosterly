@@ -1,0 +1,9 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Rosterly</title>
+<script>
+  // GitHub Pages answers a deep link into the app (app/week) with this page; send it back to the app.
+  var p = location.pathname, base = '/rosterly/app/';
+  if (p.indexOf(base) === 0) { sessionStorage.setItem('app-path', p + location.search); location.replace(base); }
+  else location.replace('/rosterly/');
+</script>
