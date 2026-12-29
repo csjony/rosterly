@@ -166,7 +166,85 @@ import { Toast } from '../core/toast';
               <div class="list">
                 @for (a of attention().slice(0, 7); track a.title) {
                   <a class="item" [routerLink]="a.link" style="color:inherit"
-                    ><span class="icon {{ a.tone }}">{{ a.icon }}</span>
+                    ><span class="icon {{ a.tone }}">
+                      @switch (a.icon) {
+                        @case ('alert') {
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="16"
+                            height="16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" x2="12" y1="8" y2="12" />
+                            <line x1="12" x2="12.01" y1="16" y2="16" />
+                          </svg>
+                        }
+                        @case ('more') {
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="16"
+                            height="16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <circle cx="12" cy="12" r="1" />
+                            <circle cx="19" cy="12" r="1" />
+                            <circle cx="5" cy="12" r="1" />
+                          </svg>
+                        }
+                        @case ('leave') {
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="16"
+                            height="16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <circle cx="12" cy="12" r="4" />
+                            <path d="M12 2v2" />
+                            <path d="M12 20v2" />
+                            <path d="m4.93 4.93 1.41 1.41" />
+                            <path d="m17.66 17.66 1.41 1.41" />
+                            <path d="M2 12h2" />
+                            <path d="M20 12h2" />
+                            <path d="m6.34 17.66-1.41 1.41" />
+                            <path d="m19.07 4.93-1.41 1.41" />
+                          </svg>
+                        }
+                        @default {
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="16"
+                            height="16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                            <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                            <circle cx="9" cy="7" r="4" />
+                          </svg>
+                        }
+                      }
+                    </span>
                     <div>
                       <b>{{ a.title }}</b>
                       <div class="meta">{{ a.meta }}</div>
@@ -377,7 +455,7 @@ export class TodayPage {
     const out: { icon: string; tone: string; title: string; meta: string; link: string }[] = [];
     for (const s of d.openShifts.slice(0, 5)) {
       out.push({
-        icon: '!',
+        icon: 'alert',
         tone: this.day(s) === d.date ? 'bad' : 'warn',
         title: `${positionLabel(s.position)} shift ${this.day(s) === d.date ? 'today' : 'on ' + dayLabel(this.day(s))} has nobody`,
         meta: `${this.t(s.startsAt)}–${this.t(s.endsAt)} · open to anyone in the role`,
@@ -386,7 +464,7 @@ export class TodayPage {
     }
     if (d.openShifts.length > 5) {
       out.push({
-        icon: '…',
+        icon: 'more',
         tone: 'warn',
         title: `${d.openShifts.length - 5} more open shift${d.openShifts.length - 5 === 1 ? '' : 's'}`,
         meta: 'See them on the rota',
@@ -395,7 +473,7 @@ export class TodayPage {
     }
     if (d.pendingLeave) {
       out.push({
-        icon: '☼',
+        icon: 'leave',
         tone: 'brand',
         title: `${d.pendingLeave} leave request${d.pendingLeave === 1 ? '' : 's'} to decide`,
         meta: 'With the shifts each one would leave empty',
@@ -408,7 +486,7 @@ export class TodayPage {
         .map((p) => `${p.gap} ${positionLabel(p.position).toLowerCase()}`)
         .join(', ');
       out.push({
-        icon: '◧',
+        icon: 'short',
         tone: 'warn',
         title: `${dayLabel(c.date)} is short-staffed`,
         meta: `Short by ${short}`,
@@ -417,7 +495,7 @@ export class TodayPage {
     }
     for (const l of d.onLeave.filter((x) => x.firstDay <= d.date && d.date <= x.lastDay)) {
       out.push({
-        icon: '☼',
+        icon: 'leave',
         tone: '',
         title: `${l.employeeName} is off today`,
         meta: `${LEAVE_TYPE[l.type]}${l.reason ? ' · ' + l.reason : ''}`,
