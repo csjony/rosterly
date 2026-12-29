@@ -29,21 +29,152 @@ import { Toast } from './core/toast';
           </div>
           <nav>
             <a routerLink="/today" routerLinkActive="active"
-              ><i>◉</i>{{ session.isManager() ? 'Today' : 'My week' }}</a
+              ><i
+                ><svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+                  <path
+                    d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+                  /></svg></i
+              >{{ session.isManager() ? 'Today' : 'My week' }}</a
             >
-            <a routerLink="/week" routerLinkActive="active"><i>▦</i>Rota</a>
-            <a routerLink="/coverage" routerLinkActive="active"><i>◧</i>Coverage</a>
-            <a routerLink="/leave" routerLinkActive="active"><i>☼</i>My leave</a>
+            <a routerLink="/week" routerLinkActive="active"
+              ><i
+                ><svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M8 2v3" />
+                  <path d="M16 2v3" />
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path d="M3 9h18" />
+                  <path d="M8 13h.01" />
+                  <path d="M12 13h.01" />
+                  <path d="M16 13h.01" />
+                  <path d="M8 17h.01" />
+                  <path d="M12 17h.01" />
+                  <path d="M16 17h.01" /></svg></i
+              >Rota</a
+            >
+            <a routerLink="/coverage" routerLinkActive="active"
+              ><i
+                ><svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+                  <path d="M18 17V9" />
+                  <path d="M13 17V5" />
+                  <path d="M8 17v-3" /></svg></i
+              >Coverage</a
+            >
+            <a routerLink="/leave" routerLinkActive="active"
+              ><i
+                ><svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2" />
+                  <path d="M12 20v2" />
+                  <path d="m4.93 4.93 1.41 1.41" />
+                  <path d="m17.66 17.66 1.41 1.41" />
+                  <path d="M2 12h2" />
+                  <path d="M20 12h2" />
+                  <path d="m6.34 17.66-1.41 1.41" />
+                  <path d="m19.07 4.93-1.41 1.41" /></svg></i
+              >My leave</a
+            >
             @if (session.isManager()) {
               <a routerLink="/approvals" routerLinkActive="active"
-                ><i>✓</i>Approvals
+                ><i
+                  ><svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M18 6 7 17l-5-5" />
+                    <path d="m22 10-7.5 7.5L13 16" /></svg></i
+                >Approvals
                 @if (pending()) {
                   <span class="pill">{{ pending() }}</span>
                 }
               </a>
-              <a routerLink="/hours" routerLinkActive="active"><i>◷</i>Hours and cost</a>
+              <a routerLink="/hours" routerLinkActive="active"
+                ><i
+                  ><svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 6v6l4 2" /></svg></i
+                >Hours and cost</a
+              >
             }
-            <a routerLink="/activity" routerLinkActive="active"><i>☰</i>Activity</a>
+            <a routerLink="/activity" routerLinkActive="active"
+              ><i
+                ><svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 5h.01" />
+                  <path d="M3 12h.01" />
+                  <path d="M3 19h.01" />
+                  <path d="M8 5h13" />
+                  <path d="M8 12h13" />
+                  <path d="M8 19h13" /></svg></i
+              >Activity</a
+            >
           </nav>
           <div class="me">
             <span class="avatar {{ tone(me.position) }}">{{ initials(me.name) }}</span>

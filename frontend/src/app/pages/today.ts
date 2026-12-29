@@ -164,7 +164,7 @@ import { Toast } from '../core/toast';
                 Needs attention <small>{{ attention().length }}</small>
               </h2>
               <div class="list">
-                @for (a of attention(); track a.title) {
+                @for (a of attention().slice(0, 7); track a.title) {
                   <a class="item" [routerLink]="a.link" style="color:inherit"
                     ><span class="icon {{ a.tone }}">{{ a.icon }}</span>
                     <div>
@@ -177,6 +177,13 @@ import { Toast } from '../core/toast';
                   <div class="empty">Nothing needs you today.</div>
                 }
               </div>
+              @if (attention().length > 7) {
+                <p class="muted small" style="margin:10px 0 0">
+                  {{ attention().length - 7 }} more: short-staffed days are under
+                  <a routerLink="/coverage">Coverage</a>, open shifts on the
+                  <a routerLink="/week">rota</a>
+                </p>
+              }
             </div>
           </div>
           <div class="grid2e">
@@ -381,7 +388,7 @@ export class TodayPage {
       out.push({
         icon: '…',
         tone: 'warn',
-        title: `${d.openShifts.length - 5} more open shifts`,
+        title: `${d.openShifts.length - 5} more open shift${d.openShifts.length - 5 === 1 ? '' : 's'}`,
         meta: 'See them on the rota',
         link: '/week',
       });

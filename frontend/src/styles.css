@@ -130,8 +130,10 @@ h3 {
 .side nav a i {
   font-style: normal;
   width: 18px;
-  text-align: center;
-  opacity: 0.75;
+  height: 18px;
+  display: inline-flex;
+  flex: none;
+  opacity: 0.8;
 }
 .side nav a:hover {
   background: #17323a;
