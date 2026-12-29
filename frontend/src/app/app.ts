@@ -1,3 +1,4 @@
+import { HttpClient } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, firstValueFrom } from 'rxjs';
@@ -183,8 +184,40 @@ import { Toast } from './core/toast';
                 me.role === 'MANAGER' ? 'Practice manager' : positionLabel(me.position)
               }}</small>
             </div>
-            <button class="sm" (click)="signOut()" title="Sign out">⏻</button>
+            <button class="sm" (click)="signOut()" title="Sign out" aria-label="Sign out">
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m16 17 5-5-5-5" />
+                <path d="M21 12H9" />
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              </svg>
+            </button>
           </div>
+          @if (people().length) {
+            <label class="view-as"
+              ><span>View as</span>
+              <select
+                [value]="me.email"
+                (change)="viewAs($any($event.target).value)"
+                aria-label="View as"
+              >
+                @for (u of people(); track u.email) {
+                  <option [value]="u.email" [selected]="u.email === me.email">
+                    {{ personLabel(u) }}
+                  </option>
+                }
+              </select></label
+            >
+          }
         </aside>
         <div class="main"><router-outlet /></div>
       </div>
@@ -203,11 +236,25 @@ export class App {
   private readonly api = inject(RosterApi);
   private readonly router = inject(Router);
   protected readonly pending = signal(0);
+  /** The demo's people, for the "View as" switch (dev sign-in only). */
+  protected readonly people = signal<
+    { email: string; name: string; role: string; position?: string }[]
+  >([]);
+  private readonly http = inject(HttpClient);
   protected readonly initials = initials;
   protected readonly tone = tone;
   protected readonly positionLabel = positionLabel;
 
   constructor() {
+    if (this.auth.mode === 'dev') {
+      void firstValueFrom(
+        this.http.get<{ email: string; name: string; role: string; position?: string }[]>(
+          '/dev/users',
+        ),
+      )
+        .then((list) => this.people.set(list))
+        .catch(() => undefined);
+    }
     if (this.auth.signedIn()) {
       void this.session.load().catch(() => undefined);
     }
@@ -225,9 +272,24 @@ export class App {
     }
   }
 
+  protected personLabel(u: { name: string; role: string; position?: string }): string {
+    const what = u.role === 'MANAGER' ? 'manager' : positionLabel(u.position ?? '').toLowerCase();
+    return what ? `${u.name} · ${what}` : u.name;
+  }
+
+  async viewAs(email: string): Promise<void> {
+    await this.auth.signInAs(email);
+    await this.session.load();
+    // Leave and reopen the page, so it loads again as the new person.
+    await this.router.navigateByUrl('/activity', { skipLocationChange: true });
+    await this.router.navigate(['/today']);
+  }
+
   signOut(): void {
     this.auth.signOut();
     this.session.clear();
+    // The sign-in page then lists everyone instead of opening as the manager again.
+    sessionStorage.setItem('rosterly.pick', '1');
     void this.router.navigate(['/sign-in']);
   }
 }

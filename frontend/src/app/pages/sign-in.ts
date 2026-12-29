@@ -175,6 +175,16 @@ export class SignInPage implements OnInit {
         }
         await new Promise((r) => setTimeout(r, 2000));
       }
+      // The demo opens as the manager, so a visitor lands on the clinic's day at once; "View as" switches person.
+      // After a sign-out, or with ?people in the address, the page lists everyone instead.
+      const pick =
+        new URLSearchParams(location.search).has('people') ||
+        sessionStorage.getItem('rosterly.pick');
+      const managerUser = this.users().find((u) => u.role === 'MANAGER');
+      if (!pick && managerUser) {
+        await this.signIn(managerUser.email);
+        return;
+      }
       this.loaded.set(true);
     }
   }

@@ -660,3 +660,21 @@ body:has(.banner) .side {
   top: 30px;
   height: calc(100vh - 30px);
 }
+
+.view-as {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: #9fb7bb;
+}
+.view-as select {
+  width: 100%;
+  background: #17323a;
+  color: #e6f1f2;
+  border: 1px solid #2b5059;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 13px;
+}

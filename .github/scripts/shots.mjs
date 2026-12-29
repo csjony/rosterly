@@ -11,7 +11,7 @@ page.on('response', (r) => { if (r.url().includes('/api/') && r.status() >= 500)
 const shot = (name, opts = {}) => page.screenshot({ path: `${out}/${name}.png`, ...opts });
 const settle = () => page.waitForTimeout(500);
 
-await page.goto(base);
+await page.goto(new URL('sign-in?people', base).href);
 await page.getByRole('button', { name: /Morgan Reyes/ }).waitFor({ timeout: 90_000 });
 await settle();
 await shot('sign-in');

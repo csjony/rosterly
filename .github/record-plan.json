@@ -52,7 +52,8 @@
     {
      "url": "/activity"
     }
-   ]
+   ],
+   "url": "sign-in?people"
   },
   {
    "start": [
@@ -80,7 +81,8 @@
     {
      "url": "/activity"
     }
-   ]
+   ],
+   "url": "sign-in?people"
   },
   {
    "start": [
@@ -101,7 +103,8 @@
     {
      "url": "/activity"
     }
-   ]
+   ],
+   "url": "sign-in?people"
   },
   {
    "start": [
@@ -122,7 +125,8 @@
     {
      "url": "/activity"
     }
-   ]
+   ],
+   "url": "sign-in?people"
   },
   {
    "start": [
@@ -143,7 +147,8 @@
     {
      "url": "/activity"
     }
-   ]
+   ],
+   "url": "sign-in?people"
   },
   {
    "start": [
@@ -164,7 +169,8 @@
     {
      "url": "/activity"
     }
-   ]
+   ],
+   "url": "sign-in?people"
   },
   {
    "start": [
@@ -185,7 +191,8 @@
     {
      "url": "/activity"
     }
-   ]
+   ],
+   "url": "sign-in?people"
   },
   {
    "start": [
@@ -206,7 +213,8 @@
     {
      "url": "/activity"
     }
-   ]
+   ],
+   "url": "sign-in?people"
   },
   {
    "start": [
@@ -227,7 +235,8 @@
     {
      "url": "/activity"
     }
-   ]
+   ],
+   "url": "sign-in?people"
   },
   {
    "start": [
@@ -248,7 +257,8 @@
     {
      "url": "/activity"
     }
-   ]
+   ],
+   "url": "sign-in?people"
   },
   {
    "start": [
@@ -269,7 +279,8 @@
     {
      "url": "/activity"
     }
-   ]
+   ],
+   "url": "sign-in?people"
   },
   {
    "start": [
@@ -290,7 +301,8 @@
     {
      "url": "/activity"
     }
-   ]
+   ],
+   "url": "sign-in?people"
   },
   {
    "start": [
@@ -311,7 +323,8 @@
     {
      "url": "/activity"
     }
-   ]
+   ],
+   "url": "sign-in?people"
   },
   {
    "start": [
@@ -332,7 +345,8 @@
     {
      "url": "/activity"
     }
-   ]
+   ],
+   "url": "sign-in?people"
   }
  ]
 }
