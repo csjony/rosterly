@@ -81,6 +81,258 @@
      "url": "/activity"
     }
    ]
+  },
+  {
+   "start": [
+    {
+     "click": "button.person:not(.manager) >> nth=1"
+    }
+   ],
+   "pages": [
+    {
+     "url": "/today"
+    },
+    {
+     "url": "/week"
+    },
+    {
+     "url": "/leave"
+    },
+    {
+     "url": "/activity"
+    }
+   ]
+  },
+  {
+   "start": [
+    {
+     "click": "button.person:not(.manager) >> nth=2"
+    }
+   ],
+   "pages": [
+    {
+     "url": "/today"
+    },
+    {
+     "url": "/week"
+    },
+    {
+     "url": "/leave"
+    },
+    {
+     "url": "/activity"
+    }
+   ]
+  },
+  {
+   "start": [
+    {
+     "click": "button.person:not(.manager) >> nth=3"
+    }
+   ],
+   "pages": [
+    {
+     "url": "/today"
+    },
+    {
+     "url": "/week"
+    },
+    {
+     "url": "/leave"
+    },
+    {
+     "url": "/activity"
+    }
+   ]
+  },
+  {
+   "start": [
+    {
+     "click": "button.person:not(.manager) >> nth=4"
+    }
+   ],
+   "pages": [
+    {
+     "url": "/today"
+    },
+    {
+     "url": "/week"
+    },
+    {
+     "url": "/leave"
+    },
+    {
+     "url": "/activity"
+    }
+   ]
+  },
+  {
+   "start": [
+    {
+     "click": "button.person:not(.manager) >> nth=5"
+    }
+   ],
+   "pages": [
+    {
+     "url": "/today"
+    },
+    {
+     "url": "/week"
+    },
+    {
+     "url": "/leave"
+    },
+    {
+     "url": "/activity"
+    }
+   ]
+  },
+  {
+   "start": [
+    {
+     "click": "button.person:not(.manager) >> nth=6"
+    }
+   ],
+   "pages": [
+    {
+     "url": "/today"
+    },
+    {
+     "url": "/week"
+    },
+    {
+     "url": "/leave"
+    },
+    {
+     "url": "/activity"
+    }
+   ]
+  },
+  {
+   "start": [
+    {
+     "click": "button.person:not(.manager) >> nth=7"
+    }
+   ],
+   "pages": [
+    {
+     "url": "/today"
+    },
+    {
+     "url": "/week"
+    },
+    {
+     "url": "/leave"
+    },
+    {
+     "url": "/activity"
+    }
+   ]
+  },
+  {
+   "start": [
+    {
+     "click": "button.person:not(.manager) >> nth=8"
+    }
+   ],
+   "pages": [
+    {
+     "url": "/today"
+    },
+    {
+     "url": "/week"
+    },
+    {
+     "url": "/leave"
+    },
+    {
+     "url": "/activity"
+    }
+   ]
+  },
+  {
+   "start": [
+    {
+     "click": "button.person:not(.manager) >> nth=9"
+    }
+   ],
+   "pages": [
+    {
+     "url": "/today"
+    },
+    {
+     "url": "/week"
+    },
+    {
+     "url": "/leave"
+    },
+    {
+     "url": "/activity"
+    }
+   ]
+  },
+  {
+   "start": [
+    {
+     "click": "button.person:not(.manager) >> nth=10"
+    }
+   ],
+   "pages": [
+    {
+     "url": "/today"
+    },
+    {
+     "url": "/week"
+    },
+    {
+     "url": "/leave"
+    },
+    {
+     "url": "/activity"
+    }
+   ]
+  },
+  {
+   "start": [
+    {
+     "click": "button.person:not(.manager) >> nth=11"
+    }
+   ],
+   "pages": [
+    {
+     "url": "/today"
+    },
+    {
+     "url": "/week"
+    },
+    {
+     "url": "/leave"
+    },
+    {
+     "url": "/activity"
+    }
+   ]
+  },
+  {
+   "start": [
+    {
+     "click": "button.person:not(.manager) >> nth=12"
+    }
+   ],
+   "pages": [
+    {
+     "url": "/today"
+    },
+    {
+     "url": "/week"
+    },
+    {
+     "url": "/leave"
+    },
+    {
+     "url": "/activity"
+    }
+   ]
   }
  ]
 }
