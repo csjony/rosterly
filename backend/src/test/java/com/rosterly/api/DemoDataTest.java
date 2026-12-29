@@ -37,8 +37,10 @@ class DemoDataTest extends ApiTestBase {
         demo.reset();
         demo.reset(); // running it again replaces, it does not pile up
 
-        // Three weeks: 8 slots on each of 15 weekdays and 3 on each of 3 Saturdays. The week after is empty.
-        assertThat(db.queryForObject("SELECT count(*) FROM shifts WHERE team_id = ?", Long.class, team)).isEqualTo(129);
+        // Three weeks: 8 slots on each of 15 weekdays and 3 on each of 3 Saturdays, less the two bank holidays
+        // when the clinic is closed (Mon 28 Dec, Fri 1 Jan). The week after is empty.
+        assertThat(db.queryForObject("SELECT count(*) FROM shifts WHERE team_id = ?", Long.class, team)).isEqualTo(113);
+        assertThat(db.queryForObject("SELECT count(*) FROM shifts WHERE (starts_at AT TIME ZONE 'Europe/London')::date IN ('2026-12-28', '2027-01-01')", Long.class)).isZero();
         assertThat(db.queryForObject("SELECT count(*) FROM shifts WHERE starts_at >= '2027-01-18'", Long.class)).isZero();
         assertThat(db.queryForObject("SELECT count(*) FROM leave_requests WHERE status = 'PENDING'", Long.class)).isEqualTo(3);
         assertThat(db.queryForObject("SELECT count(*) FROM roster_events WHERE team_id = ?", Long.class, team)).isGreaterThan(4);

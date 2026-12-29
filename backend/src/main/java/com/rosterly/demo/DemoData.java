@@ -92,7 +92,7 @@ public class DemoData {
         Map<String, Integer> weekMinutes = new HashMap<>();
         for (int d = -7; d < 14; d++) {
             LocalDate date = monday.plusDays(d);
-            List<Slot> slots = switch (date.getDayOfWeek()) {
+            List<Slot> slots = bankHoliday(date) ? List.of() : switch (date.getDayOfWeek()) {
                 case SATURDAY -> SATURDAY;
                 case SUNDAY -> List.of();
                 default -> WEEKDAY;
@@ -206,6 +206,35 @@ public class DemoData {
                 return;
             }
         }
+    }
+
+    /** England's bank holidays, when the clinic is closed; a weekend one moves to the next weekday. */
+    static boolean bankHoliday(LocalDate d) {
+        int y = d.getYear();
+        LocalDate easter = easter(y); // for Good Friday and Easter Monday
+        java.util.Set<LocalDate> days = new java.util.HashSet<>(List.of(
+                easter.minusDays(2), easter.plusDays(1),
+                LocalDate.of(y, 5, 1).with(TemporalAdjusters.firstInMonth(DayOfWeek.MONDAY)),
+                LocalDate.of(y, 5, 31).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)),
+                LocalDate.of(y, 8, 31).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))));
+        LocalDate newYear = LocalDate.of(y, 1, 1);
+        days.add(newYear.getDayOfWeek() == DayOfWeek.SATURDAY ? newYear.plusDays(2) : newYear.getDayOfWeek() == DayOfWeek.SUNDAY ? newYear.plusDays(1) : newYear);
+        LocalDate xmas = LocalDate.of(y, 12, 25);
+        switch (xmas.getDayOfWeek()) {
+            case FRIDAY -> { days.add(xmas); days.add(xmas.plusDays(3)); }
+            case SATURDAY -> { days.add(xmas.plusDays(2)); days.add(xmas.plusDays(3)); }
+            case SUNDAY -> { days.add(xmas.plusDays(1)); days.add(xmas.plusDays(2)); }
+            default -> { days.add(xmas); days.add(xmas.plusDays(1)); }
+        }
+        return days.contains(d);
+    }
+
+    /** Easter Sunday, by the anonymous Gregorian algorithm. */
+    private static LocalDate easter(int y) {
+        int a = y % 19, b = y / 100, c = y % 100, d = b / 4, e = b % 4, f = (b + 8) / 25, g = (b - f + 1) / 3;
+        int h = (19 * a + b - d - g + 15) % 30, i = c / 4, k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+        int m = (a + 11 * h + 22 * l) / 451, month = (h + l - 7 * m + 114) / 31, day = (h + l - 7 * m + 114) % 31 + 1;
+        return LocalDate.of(y, month, day);
     }
 
     private static Instant at(LocalDate date, String time, ZoneId zone) {
