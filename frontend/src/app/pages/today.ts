@@ -147,7 +147,9 @@ import { Toast } from '../core/toast';
                       ></span
                     >
                   }
-                  @if (isNow(s)) {
+                  @if (!s.employeeId && !isPast(s)) {
+                    <span class="badge bad">Uncovered</span>
+                  } @else if (isNow(s)) {
                     <span class="badge ok">On now</span>
                   } @else if (isPast(s)) {
                     <span class="badge">Done</span>
