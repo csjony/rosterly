@@ -2,7 +2,10 @@
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /src
 COPY pom.xml .
-RUN mvn -B -q dependency:go-offline
+# Maven Central sometimes answers "too many requests" to a shared builder: wait and ask again.
+RUN for wait in 15 45 90 0; do \
+      mvn -B -q -U dependency:go-offline && exit 0; [ $wait = 0 ] || sleep $wait; \
+    done; exit 1
 COPY src ./src
 RUN mvn -B -q -DskipTests package
 
