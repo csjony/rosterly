@@ -48,7 +48,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/dev/users").permitAll()
                         // The bundled web app (demo image only): its page, assets and runtime config.
                         .requestMatchers(HttpMethod.GET, "/", "/index.html", "/config.json", "/favicon.ico", "/*.js",
-                                "/*.css", "/media/**", "/week", "/leave", "/approvals", "/coverage", "/sign-in")
+                                "/*.css", "/media/**", "/today", "/week", "/coverage", "/leave", "/approvals", "/hours", "/activity",
+                                "/sign-in")
                         .permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o.jwt(jwt -> { }));

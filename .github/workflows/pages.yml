@@ -67,6 +67,7 @@ jobs:
           cp demo/spa-404.html site/404.html
           sed -i 's|<head>|<head><script>var r=sessionStorage.getItem("app-path");if(r){sessionStorage.removeItem("app-path");history.replaceState(null,"",r)}</script>|' site/app/index.html
           if [ -n "$LIVE_URL" ]; then printf '{"url":"%s"}\n' "$LIVE_URL" > site/live.json; fi
+          node .github/scripts/copy-check.mjs site rosterly
           cd site
           touch .nojekyll
           git init -q -b gh-pages
