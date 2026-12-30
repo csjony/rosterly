@@ -75,6 +75,7 @@ public class DemoData {
         db.update("DELETE FROM roster_events WHERE team_id = ?", teamId);
         db.update("DELETE FROM leave_requests WHERE employee_id IN (SELECT id FROM employees WHERE team_id = ?)", teamId);
         db.update("DELETE FROM shifts WHERE team_id = ?", teamId);
+        db.update("DELETE FROM closed_days WHERE team_id = ?", teamId);
 
         Instant now = clock.instant();
         LocalDate today = LocalDate.ofInstant(now, zone);
@@ -86,6 +87,10 @@ public class DemoData {
         Map<Long, List<LeaveDays>> leave = new HashMap<>();
         approved(byName.get("Leo"), monday.plusDays(9), monday.plusDays(11), "ANNUAL", "Wedding in Lisbon", manager, leave, now.minus(Duration.ofDays(12)));
         approved(byName.get("Mei"), monday.plusDays(3), monday.plusDays(4), "ANNUAL", "Conference", manager, leave, now.minus(Duration.ofDays(20)));
+
+        // The clinic closes on bank holidays; a year ahead, so the coverage page is right however far you look.
+        monday.minusDays(28).datesUntil(monday.plusYears(1)).filter(DemoData::bankHoliday)
+                .forEach(day -> db.update("INSERT INTO closed_days (team_id, closed_on) VALUES (?, ?)", teamId, day));
 
         // Three weeks of shifts, filled fairly against contracts and the rules.
         Map<Long, List<Interval>> booked = new HashMap<>();

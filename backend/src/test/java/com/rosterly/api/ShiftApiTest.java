@@ -148,6 +148,19 @@ class ShiftApiTest extends ApiTestBase {
     }
 
     @Test
+    void aClosedDayNeedsNobody() throws Exception {
+        db.update("INSERT INTO coverage_rules (team_id, day_of_week, position, headcount) VALUES (?, 5, 'reception', 2)", team);
+        db.update("INSERT INTO closed_days (team_id, closed_on) VALUES (?, DATE '2027-01-01')", team);
+        mvc.perform(get("/api/teams/{t}/coverage", team).param("week", "2027-01-01").with(as(PRIYA)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[4].date").value("2027-01-01"))
+                .andExpect(jsonPath("$[4].covered").value(true))
+                .andExpect(jsonPath("$[4].positions").isEmpty());
+        mvc.perform(get("/api/teams/{t}/coverage", team).param("week", "2027-01-08").with(as(PRIYA)))
+                .andExpect(jsonPath("$[4].covered").value(false));
+    }
+
+    @Test
     void invalidBodiesGetFieldErrors() throws Exception {
         mvc.perform(post("/api/teams/{t}/shifts", team).with(as(MANAGER)).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"position\": \"\"}"))

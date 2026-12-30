@@ -65,7 +65,7 @@ abstract class ApiTestBase {
 
     @BeforeEach
     void seed() {
-        db.execute("TRUNCATE leave_requests, shifts, coverage_rules, employees, teams RESTART IDENTITY CASCADE");
+        db.execute("TRUNCATE leave_requests, shifts, coverage_rules, closed_days, employees, teams RESTART IDENTITY CASCADE");
         team = insertTeam("Harbour Street Clinic");
         otherTeam = insertTeam("Riverside Office");
         insertEmployee(team, "Morgan Reyes", MANAGER, "MANAGER", 25);

@@ -41,6 +41,7 @@ class DemoDataTest extends ApiTestBase {
         // when the clinic is closed (Mon 28 Dec, Fri 1 Jan). The week after is empty.
         assertThat(db.queryForObject("SELECT count(*) FROM shifts WHERE team_id = ?", Long.class, team)).isEqualTo(113);
         assertThat(db.queryForObject("SELECT count(*) FROM shifts WHERE (starts_at AT TIME ZONE 'Europe/London')::date IN ('2026-12-28', '2027-01-01')", Long.class)).isZero();
+        assertThat(db.queryForObject("SELECT count(*) FROM closed_days WHERE closed_on IN ('2026-12-28', '2027-01-01')", Long.class)).isEqualTo(2);
         assertThat(db.queryForObject("SELECT count(*) FROM shifts WHERE starts_at >= '2027-01-18'", Long.class)).isZero();
         assertThat(db.queryForObject("SELECT count(*) FROM leave_requests WHERE status = 'PENDING'", Long.class)).isEqualTo(3);
         assertThat(db.queryForObject("SELECT count(*) FROM roster_events WHERE team_id = ?", Long.class, team)).isGreaterThan(4);
