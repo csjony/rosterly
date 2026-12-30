@@ -142,13 +142,16 @@ import { Toast } from '../core/toast';
                       ><span class="avatar" style="background:var(--bad-soft);color:var(--bad)"
                         >!</span
                       ><span
-                        ><b style="color:var(--bad)">Nobody yet</b
-                        ><span>{{ positionLabel(s.position) }} · needs cover</span></span
+                        ><b style="color:var(--bad)">{{ isPast(s) ? 'Nobody' : 'Nobody yet' }}</b
+                        ><span
+                          >{{ positionLabel(s.position)
+                          }}{{ isPast(s) ? '' : ' · needs cover' }}</span
+                        ></span
                       ></span
                     >
                   }
-                  @if (!s.employeeId && !isPast(s)) {
-                    <span class="badge bad">Uncovered</span>
+                  @if (!s.employeeId) {
+                    <span class="badge bad">{{ isPast(s) ? 'Went uncovered' : 'Uncovered' }}</span>
                   } @else if (isNow(s)) {
                     <span class="badge ok">On now</span>
                   } @else if (isPast(s)) {
