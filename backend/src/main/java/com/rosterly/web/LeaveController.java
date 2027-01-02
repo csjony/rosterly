@@ -51,7 +51,7 @@ public class LeaveController {
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public List<PendingLeaveView> pending(@PathVariable Long teamId) {
         return leave.pending(teamId).stream().map(l -> new PendingLeaveView(LeaveView.of(l),
-                com.rosterly.rules.RosterRules.workingDays(l.getFirstDay(), l.getLastDay()),
+                leave.workingDays(l),
                 leave.balanceOf(l).remaining(),
                 leave.clashingShifts(l).stream().map(ShiftView::of).toList())).toList();
     }

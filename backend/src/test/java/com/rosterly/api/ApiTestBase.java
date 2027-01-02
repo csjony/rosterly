@@ -86,7 +86,13 @@ abstract class ApiTestBase {
     }
 
     static RequestPostProcessor as(String email) {
-        return jwt().jwt(j -> j.claim("email", email));
+        return jwt().jwt(j -> j.issuer("rosterly-dev").claim("email", email));
+    }
+
+    /** An access token as Entra ID issues it. */
+    static RequestPostProcessor asEntra(String objectId, String signInName, String email) {
+        return jwt().jwt(j -> j.issuer("https://login.microsoftonline.com/t/v2.0").claim("oid", objectId)
+                .claim("preferred_username", signInName).claim("email", email));
     }
 
     static String shiftJson(Long employeeId, String position, String start, String end) {

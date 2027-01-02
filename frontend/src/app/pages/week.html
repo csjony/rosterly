@@ -35,7 +35,7 @@
     </div>
   }
 
-  <div class="board-wrap panel">
+  <div class="board-wrap panel" role="region" aria-label="The week" tabindex="0">
     <table class="board">
       <thead>
         <tr>
@@ -145,7 +145,7 @@
                   (click)="cell.onLeave ? null : startNew(cell.date, row.employee)"
                 >
                   @if (cell.onLeave; as l) {
-                    <div class="leave-tag">{{ LEAVE_TYPE[l.type] }}</div>
+                    <div class="leave-tag">{{ l.type ? LEAVE_TYPE[l.type] : 'Away' }}</div>
                   }
                   @for (s of cell.shifts; track s.id) {
                     <div

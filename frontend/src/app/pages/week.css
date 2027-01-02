@@ -192,3 +192,11 @@ td.drop {
   background: var(--brand-soft);
   color: var(--brand-dark);
 }
+@media (max-width: 760px) {
+  .person-col {
+    width: 150px;
+  }
+  .board {
+    min-width: 1000px;
+  }
+}

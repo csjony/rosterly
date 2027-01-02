@@ -112,7 +112,7 @@ const STATUS: Record<string, [string, string]> = {
                   <th>Dates</th>
                   <th>Type</th>
                   <th>Status</th>
-                  <th></th>
+                  <th><span class="sr">Actions</span></th>
                 </tr>
               </thead>
               <tbody>

@@ -44,6 +44,8 @@ The live app runs on a free server that sleeps when idle, so the first visit can
 | [`backend/src/main/java/com/rosterly/rules/RosterRules.java`](backend/src/main/java/com/rosterly/rules/RosterRules.java) | Working-time rules as pure functions |
 | [`backend/src/test/java/com/rosterly/rules/RosterRulesTest.java`](backend/src/test/java/com/rosterly/rules/RosterRulesTest.java) | Unit tests for every rule |
 | [`backend/src/main/java/com/rosterly/service/PlanningService.java`](backend/src/main/java/com/rosterly/service/PlanningService.java) | Copying weeks and planning cover |
+| [`backend/src/main/java/com/rosterly/service/AccountLink.java`](backend/src/main/java/com/rosterly/service/AccountLink.java) | Tying an Entra ID account to a person, without trusting an e-mail claim |
+| [`backend/src/test/java/com/rosterly/api/PrivacyAndRacesTest.java`](backend/src/test/java/com/rosterly/api/PrivacyAndRacesTest.java) | What colleagues may see, and parallel requests for the same day, allowance or week |
 | [`backend/src/main/java/com/rosterly/security/SecurityConfig.java`](backend/src/main/java/com/rosterly/security/SecurityConfig.java) | OAuth2 resource server setup |
 | [`frontend/src/app/core/grid.ts`](frontend/src/app/core/grid.ts) | The rota grid's logic, tested in grid.spec.ts |
 
@@ -79,7 +81,7 @@ Checked on every create or change, with a stable code and a sentence for each pr
 |---|---|
 | `overlap` | A person can't be on two shifts at once |
 | `rest_too_short` | At least 11 hours between shifts, before and after |
-| `weekly_hours` | At most 48 hours in an ISO week, counted in the team's time zone |
+| `weekly_hours` | At most 48 hours in an ISO week, counted in the team's time zone; a night from Sunday into Monday counts in both weeks |
 | `shift_too_long` | At most 12 hours per shift |
 | `on_leave` | No shifts on approved leave days |
 
@@ -97,14 +99,16 @@ The rules are plain functions ([RosterRules.java](backend/src/main/java/com/rost
 
 ### Details that matter in production
 
-- **No double booking under load.** Every change to a person's schedule first locks their employee row (`SELECT … FOR UPDATE`), so two managers saving overlapping shifts at the same moment can't both succeed. A test fires both requests in parallel and checks that exactly one wins.
-- **No lost updates.** Changing a shift needs `If-Match` with the version the client saw; a stale version gets `409`, a missing one `428`. Responses carry the new `ETag`.
+- **No double booking under load.** Every change to a person's schedule first locks their employee row (`SELECT … FOR UPDATE`), so two managers saving overlapping shifts at the same moment can't both succeed. Asking for and approving leave take the same lock, so a shift given out while leave is being approved can't stay with someone who is away, and copying a week locks the team. Tests fire the requests in parallel.
+- **No lost updates.** Changing or deleting a shift needs `If-Match` with the version the client saw; a stale version gets `409`, a missing one `428`. Responses carry the new `ETag`.
 - **Leave that would empty shifts.** Approving leave over booked shifts returns `409` listing them. The manager then approves with `unassignShifts: true`, and those shifts become open shifts instead of silently keeping someone who is away.
-- **Leave allowance.** Annual leave counts working days (Monday to Friday) against the yearly allowance, split correctly when a request crosses New Year; pending requests count too, so two requests can't overspend.
+- **Leave allowance.** Annual leave counts working days (Monday to Friday, less the days the team is closed, such as bank holidays) against the yearly allowance, split correctly when a request crosses New Year; pending requests count too, so two requests can't overspend.
 - **Copying a week safely.** Copying last week re-checks every shift for its person in the new week (leave, rest, weekly hours) and puts any that no longer fit in as open shifts, with the reason, rather than failing or quietly breaking a rule.
 - **Open shifts go through the same rules.** Taking an open shift checks the role and every working-time rule, and the shift's version column stops two people taking it at once.
+- **Why someone is away stays private.** Colleagues see who is on leave and when. The kind of leave, the reason and the manager's note go only to that person and the manager, and the team's activity feed says "leave" whatever the kind.
 - **An audit trail in plain words.** Every change to shifts and leave writes a line such as "Priya Nair took the open reception shift on Tue 5 Jan, 09:00–17:00", in the same transaction as the change.
 - **Errors as RFC 9457 problem details** everywhere, with field errors for invalid bodies.
+- **A person is an account, not an e-mail address.** The first Entra ID sign-in matches the account's sign-in name to an employee and stores the account's object id; from then on only that id counts. A renamed account keeps its person, a reused address doesn't inherit one, and the token's `email` claim, which people can edit, is never read.
 - **Access from the roster, not the token.** The token proves who you are (Microsoft Entra ID in Azure); whether you can approve leave comes from the employees table, so access follows the team without configuring app roles.
 
 ## Run it locally
@@ -146,7 +150,9 @@ Before the first deploy, register two apps in Microsoft Entra ID (the API, expos
 - `frontend/public/config.json`: `{ "auth": "entra", "clientId": "…", "tenantId": "…", "apiScope": "api://…/access" }`
 - repository secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `DB_ADMIN_PASSWORD` and the variable `AZURE_RESOURCE_GROUP`
 
-Employees sign in with their work account; their e-mail must match a row in `employees`.
+Employees sign in with their work account; the first time, its sign-in name must match an e-mail in `employees`.
+
+The template favours a small bill over a closed network. Before real staff data goes in, I would give the API its own database role instead of the administrator's, and put PostgreSQL and Key Vault on a private network.
 
 ## API
 
@@ -158,7 +164,7 @@ Employees sign in with their work account; their e-mail must match a row in `emp
 | POST | `/api/teams/{id}/shifts` | the team's manager |
 | POST | `/api/teams/{id}/shifts/check` | the team's manager |
 | PUT | `/api/shifts/{id}` (needs `If-Match`) | the team's manager |
-| DELETE | `/api/shifts/{id}` | the team's manager |
+| DELETE | `/api/shifts/{id}` (needs `If-Match`) | the team's manager |
 | GET | `/api/teams/{id}/coverage?week=YYYY-MM-DD` | team members |
 | POST | `/api/leave` | anyone, for themselves |
 | GET | `/api/leave/mine`, `/api/leave/balance?year=` | anyone, for themselves |

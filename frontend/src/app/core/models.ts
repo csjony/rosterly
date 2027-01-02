@@ -51,11 +51,14 @@ export interface Leave {
   version: number;
 }
 
+/** Leave on the team's week: for a colleague's, the kind and the reason are not sent. */
+export type TeamLeave = Omit<Leave, 'type'> & { type: LeaveType | null };
+
 export interface Roster {
   from: string;
   to: string;
   shifts: Shift[];
-  leave: Leave[];
+  leave: TeamLeave[];
 }
 
 export interface Violation {

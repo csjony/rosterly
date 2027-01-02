@@ -87,9 +87,7 @@ public class ShiftService {
         Shift shift = load(shiftId);
         Team team = shift.getTeam();
         Employee actor = currentUser.managerOf(team.getId());
-        if (shift.getVersion() != expectedVersion) {
-            throw new ApiException(HttpStatus.CONFLICT, "the shift was changed by someone else; reload and try again");
-        }
+        requireVersion(shift, expectedVersion);
         Interval next = new Interval(in.startsAt(), in.endsAt());
         Employee assignee = in.employeeId() == null ? null : checkedEmployee(team, in.employeeId(), next, shift.getId());
         if (assignee == null) {
@@ -111,9 +109,10 @@ public class ShiftService {
     }
 
     @Transactional
-    public void delete(Long shiftId) {
+    public void delete(Long shiftId, int expectedVersion) {
         Shift shift = load(shiftId);
         Employee actor = currentUser.managerOf(shift.getTeam().getId());
+        requireVersion(shift, expectedVersion);
         log.record(shift.getTeam().getId(), actor, "shift_deleted", "%s removed %s%s".formatted(actor.getName(),
                 ActivityLog.describe(shift, shift.getTeam().zone()), forWhom(shift.getEmployee())));
         shifts.delete(shift);
@@ -151,7 +150,8 @@ public class ShiftService {
     @Transactional
     public CopyResult copyWeek(Long teamId, LocalDate fromMonday, LocalDate toMonday) {
         Employee actor = currentUser.managerOf(teamId);
-        Team team = teams.findById(teamId).orElseThrow(() -> ApiException.notFound("team"));
+        // Locked, so two managers copying at once can't both find the week empty.
+        Team team = teams.lockById(teamId).orElseThrow(() -> ApiException.notFound("team"));
         if (fromMonday.getDayOfWeek() != java.time.DayOfWeek.MONDAY || toMonday.getDayOfWeek() != java.time.DayOfWeek.MONDAY) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "weeks start on a Monday");
         }
@@ -241,6 +241,12 @@ public class ShiftService {
         var problems = RosterRules.check(interval, List.of(), List.of(), team.policy());
         if (!problems.isEmpty()) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "the shift times are not valid", problems);
+        }
+    }
+
+    private static void requireVersion(Shift shift, int expected) {
+        if (shift.getVersion() != expected) {
+            throw new ApiException(HttpStatus.CONFLICT, "the shift was changed by someone else; reload and try again");
         }
     }
 

@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RosterRulesTest {
@@ -107,8 +108,25 @@ class RosterRulesTest {
     }
 
     @Test
+    void aNightFromSundayIntoMondayCountsInBothWeeks() {
+        // 47 hours are already planned in the week that starts on Monday 11 January.
+        var nextWeek = List.of(
+                shift("2027-01-12T08:00", "2027-01-12T20:00"),
+                shift("2027-01-13T08:00", "2027-01-13T20:00"),
+                shift("2027-01-14T08:00", "2027-01-14T20:00"),
+                shift("2027-01-15T08:00", "2027-01-15T19:00"));
+        var sundayNight = shift("2027-01-10T20:00", "2027-01-11T06:00");
+        var result = RosterRules.check(sundayNight, nextWeek, List.of(), POLICY);
+        assertThat(codes(result)).containsExactly(Violation.WEEKLY_HOURS);
+        assertThat(result.getFirst().message()).contains("53h in week 2");
+    }
+
+    @Test
     void workingDaysSkipWeekends() {
-        assertThat(RosterRules.workingDays(LocalDate.of(2027, 1, 8), LocalDate.of(2027, 1, 11))).isEqualTo(2);
-        assertThat(RosterRules.workingDays(LocalDate.of(2027, 1, 9), LocalDate.of(2027, 1, 10))).isZero();
+        assertThat(RosterRules.workingDays(LocalDate.of(2027, 1, 8), LocalDate.of(2027, 1, 11), Set.of())).isEqualTo(2);
+        assertThat(RosterRules.workingDays(LocalDate.of(2027, 1, 9), LocalDate.of(2027, 1, 10), Set.of())).isZero();
+        // A bank holiday in the middle of someone's leave doesn't use up a day of it.
+        assertThat(RosterRules.workingDays(LocalDate.of(2027, 3, 25), LocalDate.of(2027, 3, 30),
+                Set.of(LocalDate.of(2027, 3, 26), LocalDate.of(2027, 3, 29)))).isEqualTo(2);
     }
 }

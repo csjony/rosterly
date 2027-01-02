@@ -56,7 +56,7 @@ import { addDays, weekStart } from '../core/time';
     }
     .none {
       background: #f1f5f9;
-      color: #94a3b8;
+      color: #5b6779;
       font-weight: 500;
     }
     th.today {
@@ -97,11 +97,17 @@ import { addDays, weekStart } from '../core/time';
           <div class="sub">waiting for someone</div>
         </div>
       </div>
-      <div class="panel" style="overflow-x:auto">
+      <div
+        class="panel"
+        style="overflow-x:auto"
+        role="region"
+        aria-label="Cover by role and day"
+        tabindex="0"
+      >
         <table class="heat">
           <thead>
             <tr>
-              <th class="pos"></th>
+              <th class="pos"><span class="sr">Role</span></th>
               @for (d of days(); track d.date) {
                 <th [class.today]="d.date === todayDate()">{{ dayLabel(d.date) }}</th>
               }

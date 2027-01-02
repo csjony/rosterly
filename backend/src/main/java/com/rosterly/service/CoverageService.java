@@ -16,7 +16,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,15 +31,15 @@ public class CoverageService {
     private final ShiftRepository shifts;
     private final TeamRepository teams;
     private final CurrentUser currentUser;
-    private final JdbcTemplate db;
+    private final ClosedDays closedDays;
 
     public CoverageService(CoverageRuleRepository rules, ShiftRepository shifts, TeamRepository teams,
-            CurrentUser currentUser, JdbcTemplate db) {
+            CurrentUser currentUser, ClosedDays closedDays) {
         this.rules = rules;
         this.shifts = shifts;
         this.teams = teams;
         this.currentUser = currentUser;
-        this.db = db;
+        this.closedDays = closedDays;
     }
 
     @Transactional(readOnly = true)
@@ -53,9 +52,7 @@ public class CoverageService {
                 monday.plusDays(7).atStartOfDay(zone).toInstant());
         Map<Integer, List<CoverageRule>> byDay = rules.findByTeamId(teamId).stream()
                 .collect(Collectors.groupingBy(CoverageRule::getDayOfWeek));
-        Set<LocalDate> closed = Set.copyOf(db.queryForList(
-                "SELECT closed_on FROM closed_days WHERE team_id = ? AND closed_on BETWEEN ? AND ?",
-                LocalDate.class, teamId, monday, monday.plusDays(6)));
+        Set<LocalDate> closed = closedDays.between(teamId, monday, monday.plusDays(6));
 
         List<DayCoverage> out = new ArrayList<>();
         for (int i = 0; i < 7; i++) {

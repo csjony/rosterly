@@ -11,6 +11,7 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Checks a proposed shift for one employee against their other shifts and approved leave.
@@ -46,6 +47,7 @@ public final class RosterRules {
         if (proposed.length().compareTo(policy.maxShift()) > 0) {
             out.add(new Violation(Violation.SHIFT_TOO_LONG,
                     "The shift is %s long; the limit is %s.".formatted(hours(proposed.length()), hours(policy.maxShift()))));
+            return out; // the other rules are about a day's work, not about a slip in the date
         }
 
         for (Interval other : otherShifts) {
@@ -65,19 +67,23 @@ public final class RosterRules {
             }
         }
 
+        // A night shift from Sunday into Monday counts in both weeks, each with its own hours.
         LocalDate weekStart = ZonedDateTime.ofInstant(proposed.start(), policy.zone()).toLocalDate()
                 .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-        Interval week = new Interval(
-                weekStart.atStartOfDay(policy.zone()).toInstant(),
-                weekStart.plusWeeks(1).atStartOfDay(policy.zone()).toInstant());
-        Duration weekly = clip(proposed, week);
-        for (Interval other : otherShifts) {
-            weekly = weekly.plus(clip(other, week));
-        }
-        if (weekly.compareTo(policy.maxWeekly()) > 0) {
-            int weekNo = weekStart.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR);
-            out.add(new Violation(Violation.WEEKLY_HOURS,
-                    "That makes %s in week %d; the limit is %s.".formatted(hours(weekly), weekNo, hours(policy.maxWeekly()))));
+        while (weekStart.atStartOfDay(policy.zone()).toInstant().isBefore(proposed.end())) {
+            Interval week = new Interval(
+                    weekStart.atStartOfDay(policy.zone()).toInstant(),
+                    weekStart.plusWeeks(1).atStartOfDay(policy.zone()).toInstant());
+            Duration weekly = clip(proposed, week);
+            for (Interval other : otherShifts) {
+                weekly = weekly.plus(clip(other, week));
+            }
+            if (weekly.compareTo(policy.maxWeekly()) > 0) {
+                int weekNo = weekStart.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR);
+                out.add(new Violation(Violation.WEEKLY_HOURS, "That makes %s in week %d; the limit is %s."
+                        .formatted(hours(weekly), weekNo, hours(policy.maxWeekly()))));
+            }
+            weekStart = weekStart.plusWeeks(1);
         }
 
         for (LeaveDays days : leave) {
@@ -92,13 +98,13 @@ public final class RosterRules {
         return out;
     }
 
-    /** Working days (Monday to Friday) in a leave request, used for the annual allowance. */
-    public static int workingDays(LocalDate first, LocalDate last) {
+    /** Working days in a leave request, for the annual allowance: Monday to Friday, less the days the team is closed. */
+    public static int workingDays(LocalDate first, LocalDate last, Set<LocalDate> closed) {
         int days = 0;
         for (LocalDate d = first; !d.isAfter(last); d = d.plusDays(1)) {
             switch (d.getDayOfWeek()) {
                 case SATURDAY, SUNDAY -> { }
-                default -> days++;
+                default -> days += closed.contains(d) ? 0 : 1;
             }
         }
         return days;

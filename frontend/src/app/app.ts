@@ -13,11 +13,11 @@ import { Toast } from './core/toast';
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     @if (auth.mode === 'dev') {
-      <div class="banner">
+      <aside class="banner" aria-label="About this demo">
         Public demo: Harbour Street Clinic and its people are made up. Sign in as anyone; the data
         resets when the server restarts.
         <a href="https://github.com/csjony/rosterly">Source on GitHub</a>
-      </div>
+      </aside>
     }
     @if (auth.signedIn() && session.me(); as me) {
       <div class="shell">
@@ -28,7 +28,7 @@ import { Toast } from './core/toast';
               <b>Rosterly</b><small>{{ me.team.name }}</small>
             </div>
           </div>
-          <nav>
+          <nav aria-label="Pages">
             <a routerLink="/today" routerLinkActive="active"
               ><i
                 ><svg
@@ -219,7 +219,7 @@ import { Toast } from './core/toast';
             >
           }
         </aside>
-        <div class="main"><router-outlet /></div>
+        <main class="main"><router-outlet /></main>
       </div>
     } @else {
       <router-outlet />
@@ -259,9 +259,15 @@ export class App {
       void this.session.load().catch(() => undefined);
     }
     // Keep the approvals count fresh as the manager moves around.
-    this.router.events
-      .pipe(filter((e) => e instanceof NavigationEnd))
-      .subscribe(() => void this.refreshPending());
+    this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => {
+      void this.refreshPending();
+      // On a phone the pages are a row that scrolls: keep the open one in view.
+      setTimeout(() =>
+        document
+          .querySelector('.side nav a.active')
+          ?.scrollIntoView({ block: 'nearest', inline: 'center' }),
+      );
+    });
   }
 
   private async refreshPending(): Promise<void> {

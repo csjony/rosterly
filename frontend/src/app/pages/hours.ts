@@ -9,6 +9,22 @@ import { addDays, weekStart } from '../core/time';
 @Component({
   selector: 'app-hours',
   styles: `
+    /* On a phone: who, how many hours, by how much, and the pay. */
+    @media (max-width: 640px) {
+      .t :is(th, td) {
+        padding-inline: 6px;
+      }
+      .t :is(th, td):is(:nth-child(2), :nth-child(3)),
+      .bar,
+      .wide,
+      .who .avatar {
+        display: none;
+      }
+      .who b {
+        white-space: normal;
+      }
+    }
+
     .bar {
       width: 160px;
     }
@@ -70,7 +86,7 @@ import { addDays, weekStart } from '../core/time';
                 <th>Person</th>
                 <th>Role</th>
                 <th class="num">Shifts</th>
-                <th>Rostered against contract</th>
+                <th>Rostered <span class="wide">against contract</span></th>
                 <th class="num">Difference</th>
                 <th class="num">Pay</th>
               </tr>
@@ -118,7 +134,9 @@ import { addDays, weekStart } from '../core/time';
             </tbody>
             <tfoot>
               <tr>
-                <td colspan="3"><b>Team</b></td>
+                <td><b>Team</b></td>
+                <td></td>
+                <td></td>
                 <td>
                   <span class="small"
                     >{{ hours(d.scheduledMinutes) }} / {{ hours(d.contractMinutes) }}</span

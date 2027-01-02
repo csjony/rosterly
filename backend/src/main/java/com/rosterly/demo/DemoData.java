@@ -147,17 +147,17 @@ public class DemoData {
 
         // A few days of activity, oldest first.
         event(teamId, manager, "week_copied", "Morgan Reyes copied the week of %s into the week of %s: %d shifts".formatted(DateTimeFormatter.ofPattern("d MMM").format(monday.minusDays(7)), DateTimeFormatter.ofPattern("d MMM").format(monday.plusDays(7)), 43), now.minus(Duration.ofDays(6)));
-        event(teamId, manager, "leave_approved", "Morgan Reyes approved Leo Martin's annual leave from %s to %s".formatted(DAY.format(monday.plusDays(9)), DAY.format(monday.plusDays(11))), now.minus(Duration.ofDays(5)));
+        event(teamId, manager, "leave_approved", "Morgan Reyes approved Leo Martin's leave from %s to %s".formatted(DAY.format(monday.plusDays(9)), DAY.format(monday.plusDays(11))), now.minus(Duration.ofDays(5)));
         claimLine(teamId, people, "reception", now.minus(Duration.ofDays(3)), zone);
         event(teamId, manager, "shift_changed", "Morgan Reyes moved a doctor shift from %s to the afternoon".formatted(DAY.format(monday.plusDays(8))), now.minus(Duration.ofDays(2)));
         if (byName.get("Ana") != null) {
-            event(teamId, byName.get("Ana").id(), "leave_requested", "Ana Lima asked for annual leave on " + DAY.format(anaDay), now.minus(Duration.ofHours(26)));
+            event(teamId, byName.get("Ana").id(), "leave_requested", "Ana Lima asked for leave on " + DAY.format(anaDay), now.minus(Duration.ofHours(26)));
         }
         if (byName.get("Kwame") != null) {
-            event(teamId, byName.get("Kwame").id(), "leave_requested", "Kwame Owusu asked for annual leave from %s to %s".formatted(DAY.format(monday.plusDays(14)), DAY.format(monday.plusDays(18))), now.minus(Duration.ofHours(5)));
+            event(teamId, byName.get("Kwame").id(), "leave_requested", "Kwame Owusu asked for leave from %s to %s".formatted(DAY.format(monday.plusDays(14)), DAY.format(monday.plusDays(18))), now.minus(Duration.ofHours(5)));
         }
         if (sick != null && !sickNote.isEmpty()) {
-            event(teamId, manager, "leave_approved", "Morgan Reyes approved %s's sick leave today%s".formatted(sick.name(), sickNote), now.minus(Duration.ofMinutes(95)));
+            event(teamId, manager, "leave_approved", "Morgan Reyes approved %s's leave today%s".formatted(sick.name(), sickNote), now.minus(Duration.ofMinutes(95)));
         }
         if (byName.get("Ben") != null) {
             event(teamId, byName.get("Ben").id(), "leave_requested", "Ben Carter asked for unpaid leave on " + DAY.format(benDay), now.minus(Duration.ofMinutes(50)));

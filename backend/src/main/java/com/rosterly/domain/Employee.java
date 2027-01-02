@@ -26,6 +26,10 @@ public class Employee {
     private String name;
     private String email;
 
+    /** The Entra ID account that is this person, once they have signed in. */
+    @Column(name = "entra_object_id")
+    private String entraObjectId;
+
     @Enumerated(EnumType.STRING)
     private Role role;
 

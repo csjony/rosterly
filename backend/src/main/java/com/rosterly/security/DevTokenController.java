@@ -52,7 +52,7 @@ public class DevTokenController {
                 .orElseThrow(() -> ApiException.notFound("demo user"));
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer("rosterly-dev")
+                .issuer(SecurityConfig.LOCAL_ISSUER)
                 .subject(employee.getId().toString())
                 .claim("email", employee.getEmail())
                 .issuedAt(now)

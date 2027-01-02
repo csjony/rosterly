@@ -54,8 +54,10 @@ export class RosterApi {
     });
   }
 
-  deleteShift(id: number): Observable<void> {
-    return this.http.delete<void>(`/api/shifts/${id}`);
+  deleteShift(shift: Shift): Observable<void> {
+    return this.http.delete<void>(`/api/shifts/${shift.id}`, {
+      headers: { 'If-Match': `"${shift.version}"` },
+    });
   }
 
   checkShift(

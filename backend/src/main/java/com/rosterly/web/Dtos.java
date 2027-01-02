@@ -63,6 +63,12 @@ public final class Dtos {
             return new LeaveView(l.getId(), l.getEmployee().getId(), l.getEmployee().getName(), l.getFirstDay(),
                     l.getLastDay(), l.getType(), l.getStatus(), l.getReason(), l.getDecisionNote(), l.getVersion());
         }
+
+        /** Who is away and when, without the kind of leave, the reason or the manager's note. */
+        public static LeaveView forColleagues(LeaveRequest l) {
+            return new LeaveView(l.getId(), l.getEmployee().getId(), l.getEmployee().getName(), l.getFirstDay(),
+                    l.getLastDay(), null, l.getStatus(), null, null, l.getVersion());
+        }
     }
 
     public record LeaveBody(@NotNull LocalDate firstDay, @NotNull LocalDate lastDay, @NotNull LeaveType type,

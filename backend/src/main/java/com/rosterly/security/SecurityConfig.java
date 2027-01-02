@@ -36,6 +36,9 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @Configuration
 public class SecurityConfig {
 
+    /** Who signs the tokens of the local and demo sign-in. */
+    public static final String LOCAL_ISSUER = "rosterly-dev";
+
     @Bean
     SecurityFilterChain api(HttpSecurity http) throws Exception {
         http.csrf(csrf -> csrf.disable())
@@ -62,7 +65,13 @@ public class SecurityConfig {
             @Value("${rosterly.auth.issuer:}") String issuer,
             @Value("${rosterly.auth.audience:}") String audience) {
         if (!devSecret.isBlank()) {
-            return NimbusJwtDecoder.withSecretKey(devKey(devSecret)).macAlgorithm(MacAlgorithm.HS256).build();
+            if (!issuer.isBlank()) {
+                // One or the other: a deployment that trusts Entra ID must not also trust a shared secret.
+                throw new IllegalStateException("rosterly.auth.dev-secret and rosterly.auth.issuer are both set");
+            }
+            NimbusJwtDecoder local = NimbusJwtDecoder.withSecretKey(devKey(devSecret)).macAlgorithm(MacAlgorithm.HS256).build();
+            local.setJwtValidator(JwtValidators.createDefaultWithIssuer(LOCAL_ISSUER));
+            return local;
         }
         if (issuer.isBlank() || audience.isBlank()) {
             throw new IllegalStateException("set rosterly.auth.issuer and rosterly.auth.audience (or the dev profile)");

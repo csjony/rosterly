@@ -1,9 +1,9 @@
-import { Employee, Leave, Shift } from './models';
+import { Employee, TeamLeave, Shift } from './models';
 import { hoursBetween, localDate } from './time';
 
 export interface GridRow {
   employee: Employee | null; // null = open shifts
-  cells: { date: string; shifts: Shift[]; onLeave: Leave | null }[];
+  cells: { date: string; shifts: Shift[]; onLeave: TeamLeave | null }[];
   hours: number;
 }
 
@@ -11,7 +11,7 @@ export interface GridRow {
 export function buildGrid(
   employees: Employee[],
   shifts: Shift[],
-  leave: Leave[],
+  leave: TeamLeave[],
   days: string[],
   timeZone: string,
 ): GridRow[] {

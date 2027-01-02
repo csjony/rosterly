@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { RosterApi, ShiftDraft, problemOf } from '../core/api';
@@ -122,6 +122,8 @@ export class WeekPage {
     () => this.roster() !== null && this.roster()!.shifts.length === 0,
   );
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
   constructor() {
     void this.load();
   }
@@ -139,6 +141,14 @@ export class WeekPage {
     this.employees.set(employees);
     this.roster.set(roster);
     this.coverage.set(coverage);
+    // On a phone the week is wider than the screen, so it opens on today.
+    setTimeout(() => {
+      const today = this.host.querySelector<HTMLElement>('th.today');
+      const names = this.host.querySelector<HTMLElement>('th.person-col');
+      today
+        ?.closest('.board-wrap')
+        ?.scrollTo({ left: today.offsetLeft - (names?.offsetWidth ?? 0) });
+    });
   }
 
   move(weeks: number): void {
@@ -325,7 +335,7 @@ export class WeekPage {
   async remove(): Promise<void> {
     const shift = this.editor()?.shift;
     if (shift) {
-      await firstValueFrom(this.api.deleteShift(shift.id));
+      await firstValueFrom(this.api.deleteShift(shift));
       this.editor.set(null);
       this.toast.show('Shift removed');
       await this.load();

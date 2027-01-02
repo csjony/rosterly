@@ -273,7 +273,10 @@ import { Toast } from '../core/toast';
             <div class="panel">
               <h2>
                 Hours against contracts
-                <small>this week · <a routerLink="/hours">details</a></small>
+                <small
+                  >this week ·
+                  <a routerLink="/hours" style="text-decoration:underline">details</a></small
+                >
               </h2>
               @for (p of d.hours.people; track p.id) {
                 <div class="hrow">

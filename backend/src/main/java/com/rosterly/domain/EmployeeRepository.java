@@ -12,6 +12,9 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     @Query("select e from Employee e join fetch e.team where lower(e.email) = lower(:email)")
     Optional<Employee> findByEmailIgnoreCase(String email);
 
+    @Query("select e from Employee e join fetch e.team where e.entraObjectId = :objectId")
+    Optional<Employee> findByEntraObjectId(String objectId);
+
     List<Employee> findByTeamIdAndActiveTrueOrderByName(Long teamId);
 
     /**

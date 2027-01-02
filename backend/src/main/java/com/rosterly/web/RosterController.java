@@ -66,15 +66,21 @@ public class RosterController {
         return employees.findByTeamIdAndActiveTrueOrderByName(teamId).stream().map(EmployeeView::of).toList();
     }
 
-    /** Shifts and approved leave for a range of days in the team's time zone. */
+    /**
+     * Shifts and approved leave for a range of days in the team's time zone. Colleagues see who is
+     * away; why (sick, unpaid, the reason given) is between that person and the manager.
+     */
     @GetMapping("/teams/{teamId}/roster")
     public RosterView roster(@PathVariable Long teamId, @RequestParam LocalDate from,
             @RequestParam(defaultValue = "7") int days) {
-        var zone = teams.findById(teamId).orElseThrow(() -> ApiException.notFound("team")).zone();
+        var me = currentUser.memberOf(teamId);
+        var zone = me.getTeam().zone();
         LocalDate to = from.plusDays(days);
         var shiftViews = shifts.roster(teamId, from.atStartOfDay(zone).toInstant(), to.atStartOfDay(zone).toInstant())
                 .stream().map(ShiftView::of).toList();
-        var leaveViews = leave.approvedForTeam(teamId, from, to.minusDays(1)).stream().map(LeaveView::of).toList();
+        var leaveViews = leave.approvedForTeam(teamId, from, to.minusDays(1)).stream()
+                .map(l -> me.isManager() || l.getEmployee().getId().equals(me.getId()) ? LeaveView.of(l) : LeaveView.forColleagues(l))
+                .toList();
         return new RosterView(from, to.minusDays(1), shiftViews, leaveViews);
     }
 
@@ -93,28 +99,30 @@ public class RosterController {
     @PutMapping("/shifts/{id}")
     public ResponseEntity<ShiftView> update(@PathVariable Long id,
             @RequestHeader(name = "If-Match", required = false) String ifMatch, @Valid @RequestBody ShiftBody body) {
-        if (ifMatch == null) {
-            throw new ApiException(HttpStatus.PRECONDITION_REQUIRED, "send If-Match with the shift's version");
-        }
-        int version;
-        try {
-            version = Integer.parseInt(ifMatch.replace("\"", "").replace("W/", "").trim());
-        } catch (NumberFormatException e) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "If-Match must be the shift's version number");
-        }
-        var saved = ShiftView.of(shifts.update(id, version, input(body)));
+        var saved = ShiftView.of(shifts.update(id, version(ifMatch), input(body)));
         return ResponseEntity.ok().eTag("\"" + saved.version() + "\"").body(saved);
     }
 
     @DeleteMapping("/shifts/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
-        shifts.delete(id);
+    public void delete(@PathVariable Long id, @RequestHeader(name = "If-Match", required = false) String ifMatch) {
+        shifts.delete(id, version(ifMatch));
     }
 
     @GetMapping("/teams/{teamId}/coverage")
     public List<DayCoverage> coverage(@PathVariable Long teamId, @RequestParam LocalDate week) {
         return coverage.week(teamId, week);
+    }
+
+    private static int version(String ifMatch) {
+        if (ifMatch == null) {
+            throw new ApiException(HttpStatus.PRECONDITION_REQUIRED, "send If-Match with the shift's version");
+        }
+        try {
+            return Integer.parseInt(ifMatch.replace("\"", "").replace("W/", "").trim());
+        } catch (NumberFormatException e) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "If-Match must be the shift's version number");
+        }
     }
 
     private static ShiftInput input(ShiftBody b) {
